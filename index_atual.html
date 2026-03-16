@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGV – Barra de São Miguel/AL | Lei 530/2013</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;color:#1a1a1a;background:#f5f5f3;min-height:100vh}
+.container{max-width:860px;margin:0 auto;padding:2rem 1rem}
+header{margin-bottom:2rem}
+header h1{font-size:22px;font-weight:600;color:#1a1a1a}
+header p{font-size:13px;color:#666;margin-top:4px}
+.card{background:#fff;border-radius:12px;border:1px solid #e0e0e0;padding:1.5rem;margin-bottom:1.5rem}
+.tabs{display:flex;gap:0;border-bottom:1px solid #e0e0e0;margin-bottom:1.5rem}
+.tab{padding:10px 22px;font-size:14px;background:none;border:none;cursor:pointer;color:#666;border-bottom:2px solid transparent;transition:all 0.15s;font-family:inherit}
+.tab.active{color:#1a1a1a;font-weight:600;border-bottom:2px solid #1a1a1a}
+.tab:hover:not(.active){color:#1a1a1a}
+.panel{display:none}.panel.active{display:block}
+.search-wrap{position:relative;margin-bottom:1rem}
+.search-wrap input{width:100%;padding:11px 14px;border:1px solid #d0d0d0;border-radius:8px;font-size:14px;background:#fff;color:#1a1a1a;font-family:inherit}
+.search-wrap input:focus{outline:none;border-color:#555;box-shadow:0 0 0 3px rgba(0,0,0,0.06)}
+.dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #d0d0d0;border-top:none;border-radius:0 0 8px 8px;max-height:220px;overflow-y:auto;z-index:10;display:none;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.dropdown.open{display:block}
+.dd-item{padding:10px 14px;font-size:13px;cursor:pointer;color:#1a1a1a}
+.dd-item:hover{background:#f5f5f3}
+.result-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:0.5rem}
+.result-table th{text-align:left;padding:9px 10px;font-weight:600;font-size:12px;color:#666;border-bottom:1px solid #e0e0e0;background:#fafafa}
+.result-table td{padding:9px 10px;border-bottom:1px solid #f0f0f0;color:#1a1a1a}
+.result-table tr:last-child td{border-bottom:none}
+.result-table tr:hover td{background:#fafafa}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:#e6f5e6;color:#2d7a2d}
+.badge-blue{background:#e3eeff;color:#1a55c4}
+.badge-amber{background:#fff3d4;color:#8a5a00}
+.badge-red{background:#ffe8e8;color:#c42020}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:1rem 0}
+.stat-row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 1rem}
+.stat{background:#f8f8f6;border-radius:8px;padding:13px 15px}
+.stat-label{font-size:11px;color:#888;margin-bottom:4px;font-weight:500}
+.stat-value{font-size:18px;font-weight:600;color:#1a1a1a}
+.form-row{margin-bottom:1rem}
+.form-row label{display:block;font-size:12px;color:#666;margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:0.03em}
+.form-row select,.form-row input[type=number],.form-row input[type=text]{width:100%;padding:10px 12px;border:1px solid #d0d0d0;border-radius:8px;font-size:14px;background:#fff;color:#1a1a1a;font-family:inherit}
+.form-row select:focus,.form-row input:focus{outline:none;border-color:#555}
+.form-row input[readonly]{background:#f8f8f6;color:#555;cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.result-box{background:#f8f8f6;border-radius:10px;padding:1.25rem;margin-top:1.25rem}
+.result-box h3{font-size:12px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem}
+.result-line{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px solid #ebebeb}
+.result-line:last-child{border-bottom:none}
+.result-line .lbl{color:#666}
+.result-line .val{font-weight:600}
+.total-box{background:#fff;border:1.5px solid #1a1a1a;border-radius:10px;padding:1rem 1.25rem;margin-top:1rem;display:flex;justify-content:space-between;align-items:center}
+.total-box .t-label{font-size:13px;color:#666}
+.total-box .t-value{font-size:24px;font-weight:700;color:#1a1a1a}
+.section-divider{border:none;border-top:1px solid #ebebeb;margin:1.25rem 0}
+.empty{text-align:center;color:#aaa;padding:2.5rem 1rem;font-size:14px}
+.info-box{background:#f0f4ff;border-radius:8px;padding:11px 14px;font-size:13px;color:#2a55c0;margin-bottom:1.25rem;border-left:3px solid #3b6ff5}
+.info-box.cond{background:#f0faf4;color:#1a6b3a;border-left-color:#2d8a4e}
+.count-badge{font-size:12px;color:#888;margin:0.75rem 0 0.5rem;font-weight:500}
+.note{font-size:11px;color:#aaa;margin-top:0.75rem;line-height:1.5}
+.fi-highlight{background:#e8f5ee;border:1px solid #b2ddc0;border-radius:8px;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#1a5c33}
+.fi-highlight strong{font-size:15px}
+@media(max-width:600px){
+  .stat-row{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .stat-row-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Planta de Valores Genéricos – Barra de São Miguel/AL</h1>
+    <p>Lei Municipal nº 530/2013 · Anexo XII · 1.152 registros cadastrados</p>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('consulta')">Consulta PGV</button>
+      <button class="tab" onclick="switchTab('calc')">Calculadora Valor Venal</button>
+    </div>
+
+    <!-- ─── ABA CONSULTA ─── -->
+    <div id="panel-consulta" class="panel active">
+      <div class="search-wrap">
+        <input type="text" id="search" placeholder="Digite o nome do logradouro..." oninput="onSearch(this.value)" onblur="setTimeout(()=>dd.classList.remove('open'),180)" onfocus="onSearch(this.value)" autocomplete="off">
+        <div class="dropdown" id="dd"></div>
+      </div>
+      <div id="results-area"><div class="empty">Digite o nome de uma rua, avenida ou praça para consultar o valor do m².</div></div>
+    </div>
+
+    <!-- ─── ABA CALCULADORA ─── -->
+    <div id="panel-calc" class="panel">
+      <div class="info-box">Preencha os campos abaixo para estimar o valor venal com base na PGV e nos fatores corretivos da Lei 530/2013.</div>
+
+      <!-- Logradouro -->
+      <div class="form-row">
+        <label>Logradouro</label>
+        <div class="search-wrap" style="margin-bottom:0">
+          <input type="text" id="calc-search" placeholder="Digite o logradouro..." oninput="onCalcSearch(this.value)" onblur="setTimeout(()=>dd2.classList.remove('open'),180)" onfocus="onCalcSearch(this.value)" autocomplete="off">
+          <div class="dropdown" id="dd2"></div>
+        </div>
+        <div id="calc-quadra-wrap" style="display:none;margin-top:10px">
+          <label>Quadra</label>
+          <select id="calc-quadra" onchange="updateCalcVM()"><option value="">Selecione a quadra</option></select>
+        </div>
+      </div>
+
+      <!-- IPCA -->
+      <div class="grid2">
+        <div class="form-row">
+          <label>Fator IPCA acumulado (2014–2025)</label>
+          <input type="number" id="ipca" value="1.8139" step="0.0001" min="1" oninput="calcVenal()">
+        </div>
+        <div class="form-row">
+          <label>Tipo de imóvel</label>
+          <select id="tipo" onchange="toggleTipo()">
+            <option value="terreno">Terreno (sem edificação)</option>
+            <option value="edificado">Edificado</option>
+            <option value="condominio">Condomínio – Fração Ideal</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── SEÇÃO TERRENO (comum a todos) ── -->
+      <div id="terreno-section">
+        <hr class="section-divider">
+        <div class="grid2">
+          <div class="form-row">
+            <label id="lbl-area">Área do terreno (m²)</label>
+            <input type="number" id="area" value="300" min="1" oninput="calcVenal()">
+          </div>
+          <div></div>
+        </div>
+        <div class="grid3">
+          <div class="form-row">
+            <label>FT – Topografia</label>
+            <select id="ft" onchange="calcVenal()">
+              <option value="1.1">Plano (1,10)</option>
+              <option value="1.0" selected>Aclive (1,00)</option>
+              <option value="0.8">Declive (0,80)</option>
+              <option value="0.6">Irregular (0,60)</option>
+              <option value="0.5">Red. cap. suporte (0,50)</option>
+              <option value="0.4">Impede construção (0,40)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>FP – Pedologia</label>
+            <select id="fp" onchange="calcVenal()">
+              <option value="1.1" selected>Firme (1,10)</option>
+              <option value="0.8">Arenoso (0,80)</option>
+              <option value="0.7">Rochoso (0,70)</option>
+              <option value="0.6">Inundável / Combinado (0,60)</option>
+              <option value="0.5">Alagado / Manguezal (0,50)</option>
+              <option value="0.4">Área de risco (0,40)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>FQ – Posição na quadra</label>
+            <select id="fq" onchange="calcVenal()">
+              <option value="1.5">Condomínio fechado (1,50)</option>
+              <option value="1.2">Mais de duas frentes (1,20)</option>
+              <option value="1.1">Esquina (1,10)</option>
+              <option value="1.0" selected>Meio de quadra (1,00)</option>
+              <option value="0.9">Vila / Quadra inteira (0,90)</option>
+              <option value="0.8">Gleba (0,80)</option>
+              <option value="0.6">Encravado (0,60)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SEÇÃO CONDOMÍNIO – FRAÇÃO IDEAL ── -->
+      <div id="cond-section" style="display:none">
+        <hr class="section-divider">
+        <div class="info-box cond">
+          <strong>Condomínio edilício:</strong> o VVT de cada unidade é calculado pela fração ideal (FI) do terreno.<br>
+          <span style="font-size:12px;opacity:0.85">FI = AT total ÷ AC total &nbsp;|&nbsp; AT(unidade) = FI × AC(unidade) &nbsp;|&nbsp; VVT = AT(unidade) × VM² × FT × FP × FQ</span>
+        </div>
+        <div class="grid3">
+          <div class="form-row">
+            <label>AT total do condomínio (m²)</label>
+            <input type="number" id="at-cond" value="1200" min="1" oninput="calcVenal()">
+          </div>
+          <div class="form-row">
+            <label>AC total construída do condomínio (m²)</label>
+            <input type="number" id="ac-total-cond" value="800" min="1" oninput="calcVenal()">
+          </div>
+          <div class="form-row">
+            <label>AC da unidade autônoma (m²)</label>
+            <input type="number" id="ac-unid-cond" value="80" min="1" oninput="calcVenal()">
+          </div>
+        </div>
+        <div id="fi-display-box" class="fi-highlight" style="display:none"></div>
+      </div>
+
+      <!-- ── SEÇÃO EDIFICAÇÃO (edificado + condomínio) ── -->
+      <div id="ed-section" style="display:none">
+        <hr class="section-divider">
+        <p style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:1rem">Edificação</p>
+        <div class="grid2">
+          <div class="form-row">
+            <label>Tipo de edificação</label>
+            <select id="tipo-ed" onchange="updateVU()">
+              <option value="casa">Casa</option>
+              <option value="apto">Apartamento</option>
+              <option value="sala">Sala / Conjunto</option>
+              <option value="loja">Loja</option>
+              <option value="galpao">Galpão / Indústria / Garagem</option>
+              <option value="posto">Posto de Gasolina / Bar / Mercearia</option>
+              <option value="hotel">Hotel / Shopping / Clínica / Inst. Fin.</option>
+              <option value="escola">Escola / Hospital / Templo / Depósito</option>
+              <option value="telheiro">Telheiro</option>
+              <option value="mocambo">Mocambo</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Padrão construtivo</label>
+            <select id="padrao-ed" onchange="updateVU()">
+              <option value="alto">Alto</option>
+              <option value="medio" selected>Médio</option>
+              <option value="popular">Popular</option>
+              <option value="baixo">Baixo</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="form-row">
+            <label>VU – Valor unitário da construção (R$/m²)</label>
+            <input type="number" id="vu" value="589.30" readonly style="background:#f8f8f6;color:#555">
+          </div>
+          <div class="form-row" id="area-ed-wrap">
+            <label id="lbl-area-ed">Área construída (m²)</label>
+            <input type="number" id="area-ed" value="120" min="0" oninput="calcVenal()">
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="form-row">
+            <label>FE – Estrutura</label>
+            <select id="fe" onchange="calcVenal()">
+              <option value="1.2">Concreto (1,20)</option>
+              <option value="1.1" selected>Alvenaria (1,10)</option>
+              <option value="1.0">Metálica / Outros (1,00)</option>
+              <option value="0.9">Madeira (0,90)</option>
+              <option value="0.5">Taipa / Adobe (0,50)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>FLP – Localização da edif.</label>
+            <select id="flp" onchange="calcVenal()">
+              <option value="1.2" selected>Frente (1,20)</option>
+              <option value="1.1">Galeria (1,10)</option>
+              <option value="1.0">Vila (1,00)</option>
+              <option value="0.9">Subsolo / Porão (0,90)</option>
+              <option value="0.8">Fundos (0,80)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>FC – Conservação</label>
+            <select id="fc" onchange="calcVenal()">
+              <option value="1.2">Nova / Ótima (1,20)</option>
+              <option value="1.1" selected>Bom (1,10)</option>
+              <option value="1.0">Regular (1,00)</option>
+              <option value="0.8">Ruim / Mau (0,80)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="calc-result"><div class="empty">Selecione um logradouro e a quadra para calcular.</div></div>
+    </div>
+  </div>
+
+  <footer style="text-align:center;font-size:12px;color:#bbb;padding-bottom:2rem">
+    Planta de Valores Genéricos · Lei Municipal nº 530/2013 · Barra de São Miguel/AL<br>
+    Base: Anexo XII · Valores originais de 2013 · Atualização via fator IPCA configurável
+  </footer>
+</div>
+
+<script>
+const PGV=[{"d":1,"s":"02","q":"204","l":"AVENIDA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"205","l":"AVENIDA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"206","l":"AVENIDA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"207","l":"AVENIDA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"209","l":"AVENIDA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"210","l":"AVENIDA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"221","l":"AVENIDA EM PROJETO AS B01","v":90},{"d":1,"s":"02","q":"224","l":"AVENIDA EM PROJETO AS B01","v":90},{"d":1,"s":"02","q":"216","l":"AVENIDA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"217","l":"AVENIDA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"218","l":"AVENIDA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"219","l":"AVENIDA EM PROJETO AS C01","v":90},{"d":1,"s":"03","q":"031","l":"AVENIDA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"032","l":"AVENIDA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"033","l":"AVENIDA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"034","l":"AVENIDA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"035","l":"AVENIDA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"036","l":"AVENIDA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"020","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"021","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"022","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"023","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"024","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"025","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"026","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"027","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"028","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"029","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"030","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"031","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"032","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"033","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"034","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"035","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"036","l":"AVENIDA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"003","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"004","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"005","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"006","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"007","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"012","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"013","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"014","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"015","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"016","l":"AVENIDA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"002","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"003","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"004","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"005","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"006","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"007","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"016","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"017","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"022","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"023","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"035","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"036","l":"AVENIDA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"007","l":"AVENIDA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"008","l":"AVENIDA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"011","l":"AVENIDA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"012","l":"AVENIDA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"027","l":"AVENIDA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"028","l":"AVENIDA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"031","l":"AVENIDA EM PROJETO AV 05","v":150},{"d":1,"s":"01","q":"035","l":"AVN JUVENCIO LEITE","v":360},{"d":1,"s":"01","q":"036","l":"AVN JUVENCIO LEITE","v":360},{"d":1,"s":"01","q":"037","l":"AVN JUVENCIO LEITE","v":360},{"d":1,"s":"01","q":"038","l":"AVN JUVENCIO LEITE","v":360},{"d":1,"s":"01","q":"039","l":"AVN JUVENCIO LEITE","v":360},{"d":1,"s":"01","q":"041","l":"AVN JUVENCIO LEITE","v":360},{"d":1,"s":"01","q":"045","l":"AVN JUVENCIO LEITE","v":150},{"d":1,"s":"01","q":"046","l":"AVN JUVENCIO LEITE","v":150},{"d":1,"s":"01","q":"047","l":"AVN JUVENCIO LEITE","v":150},{"d":1,"s":"01","q":"048","l":"AVN JUVENCIO LEITE","v":150},{"d":1,"s":"02","q":"001","l":"AVN LEONITA CAVALCANTI","v":150},{"d":1,"s":"02","q":"002","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"003","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"004","l":"AVN LEONITA CAVALCANTI","v":150},{"d":1,"s":"02","q":"005","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"007","l":"AVN LEONITA CAVALCANTI","v":150},{"d":1,"s":"02","q":"008","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"009","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"010","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"011","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"012","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"037","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"038","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"040","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"041","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"042","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"043","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"044","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"045","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"047","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"048","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"049","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"050","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"051","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"052","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"057","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"058","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"061","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"062","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"086","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"103","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"104","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"133","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"134","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"135","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"136","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"137","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"148","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"149","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"150","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"160","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"161","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"162","l":"AVN LEONITA CAVALCANTI","v":25},{"d":1,"s":"02","q":"192","l":"AVN LEONITA CAVALCANTI","v":130},{"d":1,"s":"02","q":"198","l":"AVN LEONITA CAVALCANTI","v":100},{"d":1,"s":"02","q":"062","l":"AVN MOEMA CAVALCANTI BASTO","v":130},{"d":1,"s":"02","q":"063","l":"AVN MOEMA CAVALCANTI BASTO","v":130},{"d":1,"s":"02","q":"064","l":"AVN MOEMA CAVALCANTI BASTO","v":130},{"d":1,"s":"02","q":"065","l":"AVN MOEMA CAVALCANTI BASTO","v":130},{"d":1,"s":"02","q":"066","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"067","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"068","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"069","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"070","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"071","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"072","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"073","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"074","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"075","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"076","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"077","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"078","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"079","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"080","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"081","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"082","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"083","l":"AVN MOEMA CAVALCANTI BASTO","v":55},{"d":1,"s":"02","q":"086","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"087","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"088","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"089","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"090","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"091","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"092","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"093","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"094","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"095","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"096","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"097","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"098","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"099","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"100","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"101","l":"AVN MOEMA CAVALCANTI BASTO","v":50},{"d":1,"s":"02","q":"196","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"02","q":"197","l":"AVN MOEMA CAVALCANTI BASTO","v":100},{"d":1,"s":"01","q":"045","l":"AVN NOSSA SENHORA SANTANA","v":150},{"d":1,"s":"01","q":"046","l":"AVN NOSSA SENHORA SANTANA","v":150},{"d":1,"s":"01","q":"047","l":"AVN NOSSA SENHORA SANTANA","v":150},{"d":1,"s":"01","q":"048","l":"AVN NOSSA SENHORA SANTANA","v":150},{"d":1,"s":"01","q":"049","l":"AVN NOSSA SENHORA SANTANA","v":150},{"d":1,"s":"01","q":"050","l":"AVN NOSSA SENHORA SANTANA","v":150},{"d":1,"s":"01","q":"020","l":"BEC SEM DENOMINACAO 04","v":15},{"d":1,"s":"01","q":"006","l":"PRAÇA MIRIEL CAVALCANTE","v":50},{"d":2,"s":"02","q":"020","l":"PRAÇA MIRIEL CAVALCANTE","v":50},{"d":1,"s":"01","q":"025","l":"PRAÇA MIRIEL CAVALCANTE","v":50},{"d":1,"s":"01","q":"029","l":"PRAÇA MIRIEL CAVALCANTE","v":50},{"d":1,"s":"01","q":"053","l":"PRAÇA MIRIEL CAVALCANTE","v":50},{"d":1,"s":"02","q":"054","l":"PRAÇA TOM JOBIM","v":130},{"d":1,"s":"01","q":"001","l":"PRC SAO PEDRO","v":180},{"d":1,"s":"01","q":"052","l":"PRC SAO PEDRO","v":100},{"d":1,"s":"02","q":"101","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"138","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"141","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"153","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"154","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"162","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"163","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"171","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"172","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"181","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"185","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"194","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"201","l":"ROD AL-220","v":50},{"d":1,"s":"02","q":"133","l":"RUA 15 DE NOVEMBRO","v":25},{"d":1,"s":"02","q":"134","l":"RUA 15 DE NOVEMBRO","v":25},{"d":1,"s":"02","q":"131","l":"RUA 16 DE SETEMBRO","v":25},{"d":1,"s":"02","q":"132","l":"RUA 16 DE SETEMBRO","v":25},{"d":1,"s":"02","q":"092","l":"RUA 19 DE NOVEMBRO","v":35},{"d":1,"s":"02","q":"093","l":"RUA 19 DE NOVEMBRO","v":35},{"d":1,"s":"02","q":"112","l":"RUA 19 DE NOVEMBRO","v":25},{"d":1,"s":"02","q":"113","l":"RUA 19 DE NOVEMBRO","v":25},{"d":1,"s":"02","q":"114","l":"RUA 19 DE NOVEMBRO","v":25},{"d":1,"s":"02","q":"107","l":"RUA ABELARDO REDONDO LOPES","v":25},{"d":1,"s":"02","q":"108","l":"RUA ABELARDO REDONDO LOPES","v":25},{"d":1,"s":"01","q":"030","l":"RUA ABERLANDIO MARQUES DA SILVA","v":55},{"d":1,"s":"01","q":"059","l":"RUA ABERLANDIO MARQUES DA SILVA","v":55},{"d":1,"s":"01","q":"061","l":"RUA ABERLANDIO MARQUES DA SILVA","v":55},{"d":1,"s":"01","q":"062","l":"RUA ABERLANDIO MARQUES DA SILVA","v":55},{"d":1,"s":"01","q":"023","l":"RUA ADELMO VIDAL DOS SANTOS","v":15},{"d":1,"s":"01","q":"024","l":"RUA ADELMO VIDAL DOS SANTOS","v":15},{"d":1,"s":"01","q":"026","l":"RUA ADELMO VIDAL DOS SANTOS","v":15},{"d":1,"s":"01","q":"028","l":"RUA AGRIPINO FRANCISCO DE PAULA","v":55},{"d":1,"s":"01","q":"059","l":"RUA AGRIPINO FRANCISCO DE PAULA","v":55},{"d":1,"s":"01","q":"061","l":"RUA AGRIPINO FRANCISCO DE PAULA","v":55},{"d":1,"s":"01","q":"062","l":"RUA AGRIPINO FRANCISCO DE PAULA","v":55},{"d":1,"s":"02","q":"125","l":"RUA AIRTON SENNA","v":25},{"d":1,"s":"02","q":"126","l":"RUA AIRTON SENNA","v":25},{"d":1,"s":"01","q":"039","l":"RUA ALBERTO LEITE","v":360},{"d":1,"s":"01","q":"041","l":"RUA ALBERTO LEITE","v":360},{"d":1,"s":"01","q":"047","l":"RUA ALBERTO LEITE","v":150},{"d":1,"s":"01","q":"048","l":"RUA ALBERTO LEITE","v":50},{"d":1,"s":"01","q":"049","l":"RUA ALBERTO LEITE","v":150},{"d":1,"s":"01","q":"050","l":"RUA ALBERTO LEITE","v":50},{"d":1,"s":"02","q":"047","l":"RUA ALBERTO SANTOS DUMONT","v":130},{"d":1,"s":"02","q":"048","l":"RUA ALBERTO SANTOS DUMONT","v":100},{"d":1,"s":"02","q":"049","l":"RUA ALBERTO SANTOS DUMONT","v":130},{"d":1,"s":"02","q":"050","l":"RUA ALBERTO SANTOS DUMONT","v":100},{"d":1,"s":"02","q":"040","l":"RUA AMELIA DE CARVALHO","v":130},{"d":1,"s":"02","q":"041","l":"RUA AMELIA DE CARVALHO","v":100},{"d":1,"s":"02","q":"042","l":"RUA AMELIA DE CARVALHO","v":130},{"d":1,"s":"02","q":"043","l":"RUA AMELIA DE CARVALHO","v":100},{"d":1,"s":"02","q":"044","l":"RUA AMERICO NETO","v":130},{"d":1,"s":"02","q":"045","l":"RUA AMERICO NETO","v":100},{"d":1,"s":"02","q":"046","l":"RUA AMERICO NETO","v":130},{"d":1,"s":"02","q":"047","l":"RUA AMERICO NETO","v":130},{"d":1,"s":"02","q":"048","l":"RUA AMERICO NETO","v":100},{"d":1,"s":"02","q":"113","l":"RUA AMERICO TAVARES DE ALMEIDA","v":25},{"d":1,"s":"02","q":"114","l":"RUA AMERICO TAVARES DE ALMEIDA","v":25},{"d":1,"s":"02","q":"115","l":"RUA AMERICO TAVARES DE ALMEIDA","v":25},{"d":1,"s":"02","q":"116","l":"RUA AMERICO TAVARES DE ALMEIDA","v":25},{"d":1,"s":"02","q":"119","l":"RUA AMERICO TAVARES DE ALMEIDA","v":25},{"d":1,"s":"02","q":"120","l":"RUA AMERICO TAVARES DE ALMEIDA","v":25},{"d":1,"s":"01","q":"021","l":"RUA ANA MARIA DA SILVA SANTOS","v":15},{"d":1,"s":"01","q":"022","l":"RUA ANA MARIA DA SILVA SANTOS","v":15},{"d":1,"s":"02","q":"042","l":"RUA ANA MARIA DE A. DUARTE","v":130},{"d":1,"s":"02","q":"043","l":"RUA ANA MARIA DE A. DUARTE","v":100},{"d":1,"s":"02","q":"044","l":"RUA ANA MARIA DE A. DUARTE","v":130},{"d":1,"s":"02","q":"045","l":"RUA ANA MARIA DE A. DUARTE","v":100},{"d":1,"s":"02","q":"130","l":"RUA ANA NERI","v":25},{"d":1,"s":"02","q":"131","l":"RUA ANA NERI","v":25},{"d":1,"s":"02","q":"024","l":"RUA ANTONIO GOMES","v":40},{"d":1,"s":"02","q":"028","l":"RUA ANTONIO GOMES","v":40},{"d":1,"s":"02","q":"030","l":"RUA ANTONIO GOMES","v":40},{"d":1,"s":"01","q":"005","l":"RUA ANTONIO LEMOS RIBEIRO","v":40},{"d":1,"s":"02","q":"034","l":"RUA ANTONIO PAULINO DA SILVA","v":40},{"d":1,"s":"01","q":"029","l":"RUA ARISIO MOREIRA BORGES","v":35},{"d":1,"s":"01","q":"072","l":"RUA ARISIO MOREIRA BORGES","v":35},{"d":1,"s":"02","q":"115","l":"RUA ARTUR RAMOS","v":25},{"d":1,"s":"02","q":"117","l":"RUA ARTUR RAMOS","v":25},{"d":1,"s":"02","q":"119","l":"RUA ARTUR RAMOS","v":25},{"d":1,"s":"01","q":"043","l":"RUA AUREA BENIGNA DOS SANTOS","v":35},{"d":1,"s":"02","q":"060","l":"RUA AUREA BENIGNA DOS SANTOS","v":35},{"d":1,"s":"02","q":"072","l":"RUA AUREA BENIGNA DOS SANTOS","v":35},{"d":1,"s":"02","q":"066","l":"RUA BENEDITO BENTES","v":100},{"d":1,"s":"02","q":"067","l":"RUA BENEDITO BENTES","v":100},{"d":1,"s":"02","q":"093","l":"RUA BENEDITO SOUZA VILELA","v":35},{"d":1,"s":"02","q":"094","l":"RUA BENEDITO SOUZA VILELA","v":35},{"d":1,"s":"01","q":"061","l":"RUA CARLOS BASTOS DE OLIVEIRA","v":55},{"d":1,"s":"01","q":"062","l":"RUA CARLOS BASTOS DE OLIVEIRA","v":55},{"d":1,"s":"01","q":"065","l":"RUA CASSIANO MANOEL DOS SANTOS","v":35},{"d":1,"s":"01","q":"071","l":"RUA CASSIANO MANOEL DOS SANTOS","v":35},{"d":1,"s":"02","q":"096","l":"RUA CICERO BRASILINO DOS SANTOS","v":35},{"d":1,"s":"02","q":"097","l":"RUA CICERO BRASILINO DOS SANTOS","v":35},{"d":1,"s":"02","q":"105","l":"RUA COMENDADOR PALMEIRA","v":25},{"d":1,"s":"02","q":"106","l":"RUA COMENDADOR PALMEIRA","v":25},{"d":1,"s":"02","q":"001","l":"RUA COMENDADOR TERCIO WANDERLEY","v":150},{"d":1,"s":"02","q":"004","l":"RUA COMENDADOR TERCIO WANDERLEY","v":150},{"d":1,"s":"02","q":"046","l":"RUA CONEGO OSMAN DE CARVALHO","v":310},{"d":1,"s":"02","q":"051","l":"RUA CONEGO OSMAN DE CARVALHO","v":130},{"d":1,"s":"02","q":"052","l":"RUA CONEGO OSMAN DE CARVALHO","v":100},{"d":1,"s":"02","q":"053","l":"RUA CONEGO OSMAN DE CARVALHO","v":310},{"d":1,"s":"02","q":"056","l":"RUA CONEGO OSMAN DE CARVALHO","v":130},{"d":1,"s":"02","q":"057","l":"RUA CONEGO OSMAN DE CARVALHO","v":130},{"d":1,"s":"02","q":"058","l":"RUA CONEGO OSMAN DE CARVALHO","v":100},{"d":1,"s":"01","q":"043","l":"RUA DA PAZ","v":35},{"d":1,"s":"01","q":"063","l":"RUA DA PAZ","v":35},{"d":1,"s":"02","q":"136","l":"RUA DAS PIACAVAS","v":25},{"d":1,"s":"02","q":"137","l":"RUA DAS PIACAVAS","v":25},{"d":1,"s":"02","q":"139","l":"RUA DAS QUIXABAS","v":75},{"d":1,"s":"02","q":"152","l":"RUA DAS QUIXABAS","v":25},{"d":1,"s":"02","q":"153","l":"RUA DAS QUIXABAS","v":25},{"d":1,"s":"02","q":"161","l":"RUA DAS QUIXABAS","v":25},{"d":1,"s":"02","q":"162","l":"RUA DAS QUIXABAS","v":25},{"d":1,"s":"02","q":"194","l":"RUA DAS QUIXABAS","v":25},{"d":1,"s":"02","q":"195","l":"RUA DAS QUIXABAS","v":25},{"d":1,"s":"02","q":"099","l":"RUA DENILSON FLORES CORRETOR","v":35},{"d":1,"s":"02","q":"100","l":"RUA DENILSON FLORES CORRETOR","v":35},{"d":1,"s":"02","q":"032","l":"RUA DIOGENES EVANGELISTA SANTOS","v":40},{"d":1,"s":"02","q":"033","l":"RUA DIOGENES EVANGELISTA SANTOS","v":40},{"d":1,"s":"01","q":"067","l":"RUA DION DA SILVA LIMA","v":15},{"d":1,"s":"01","q":"068","l":"RUA DION DA SILVA LIMA","v":15},{"d":1,"s":"01","q":"069","l":"RUA DION DA SILVA LIMA","v":15},{"d":1,"s":"01","q":"070","l":"RUA DION DA SILVA LIMA","v":15},{"d":1,"s":"02","q":"160","l":"RUA DO ARITICUM","v":25},{"d":1,"s":"02","q":"161","l":"RUA DO ARITICUM","v":25},{"d":1,"s":"02","q":"148","l":"RUA DO GENIPAPO","v":25},{"d":1,"s":"02","q":"149","l":"RUA DO GENIPAPO","v":25},{"d":1,"s":"02","q":"150","l":"RUA DO GRAVATA","v":25},{"d":1,"s":"02","q":"151","l":"RUA DO GRAVATA","v":25},{"d":1,"s":"02","q":"103","l":"RUA DO GUAJURU","v":25},{"d":1,"s":"02","q":"148","l":"RUA DO GUAJURU","v":25},{"d":1,"s":"02","q":"149","l":"RUA DO GURGURI","v":25},{"d":1,"s":"02","q":"150","l":"RUA DO GURGURI","v":25},{"d":1,"s":"02","q":"151","l":"RUA DO INGAZEIRO","v":25},{"d":1,"s":"02","q":"152","l":"RUA DO INGAZEIRO","v":25},{"d":1,"s":"01","q":"029","l":"RUA DO OUTEIRO","v":35},{"d":1,"s":"01","q":"043","l":"RUA DO OUTEIRO","v":35},{"d":1,"s":"01","q":"060","l":"RUA DO OUTEIRO","v":35},{"d":1,"s":"01","q":"072","l":"RUA DO OUTEIRO","v":35},{"d":1,"s":"02","q":"030","l":"RUA DOIS DE AGOSTO","v":40},{"d":1,"s":"02","q":"031","l":"RUA DOIS DE AGOSTO","v":40},{"d":1,"s":"02","q":"032","l":"RUA DOIS DE AGOSTO","v":40},{"d":1,"s":"02","q":"076","l":"RUA DOM ADELMO MACHADO","v":55},{"d":1,"s":"02","q":"077","l":"RUA DOM ADELMO MACHADO","v":55},{"d":1,"s":"02","q":"137","l":"RUA DOS CACTOS","v":25},{"d":1,"s":"02","q":"138","l":"RUA DOS CACTOS","v":25},{"d":1,"s":"02","q":"171","l":"RUA DOS CACTOS","v":20},{"d":1,"s":"02","q":"172","l":"RUA DOS CACTOS","v":20},{"d":1,"s":"02","q":"173","l":"RUA DOS CACTOS","v":20},{"d":1,"s":"02","q":"067","l":"RUA DR CARLOS G DE BARROS","v":100},{"d":1,"s":"02","q":"068","l":"RUA DR CARLOS G DE BARROS","v":100},{"d":1,"s":"02","q":"104","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"105","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"106","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"107","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"108","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"109","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"110","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"111","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"112","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"114","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"125","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"126","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"127","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"128","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"129","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"130","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"131","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"132","l":"RUA DR ERNANDE BASTO","v":25},{"d":1,"s":"02","q":"079","l":"RUA DR GIZELDO FIGUEIREDO LINS","v":55},{"d":1,"s":"02","q":"080","l":"RUA DR GIZELDO FIGUEIREDO LINS","v":55},{"d":1,"s":"02","q":"084","l":"RUA DR PONTES DE MIRANDA","v":55},{"d":1,"s":"02","q":"085","l":"RUA DR PONTES DE MIRANDA","v":55},{"d":1,"s":"02","q":"199","l":"RUA DR PONTES DE MIRANDA","v":55},{"d":1,"s":"02","q":"046","l":"RUA DR. CAIO PORTO","v":310},{"d":1,"s":"02","q":"047","l":"RUA DR. CAIO PORTO","v":130},{"d":1,"s":"02","q":"049","l":"RUA DR. CAIO PORTO","v":130},{"d":1,"s":"02","q":"051","l":"RUA DR. CAIO PORTO","v":130},{"d":1,"s":"02","q":"053","l":"RUA DR. CAIO PORTO","v":310},{"d":1,"s":"02","q":"054","l":"RUA DR. CAIO PORTO","v":130},{"d":1,"s":"02","q":"055","l":"RUA DR. CAIO PORTO","v":130},{"d":1,"s":"02","q":"056","l":"RUA DR. CAIO PORTO","v":130},{"d":1,"s":"02","q":"078","l":"RUA EDGAR SOARES PALMEIRA","v":55},{"d":1,"s":"02","q":"079","l":"RUA EDGAR SOARES PALMEIRA","v":55},{"d":1,"s":"02","q":"009","l":"RUA EDSON FRAZAO","v":180},{"d":1,"s":"02","q":"011","l":"RUA EDSON FRAZAO","v":180},{"d":1,"s":"02","q":"113","l":"RUA EDSON PEREIRA DA SILVA","v":25},{"d":1,"s":"02","q":"115","l":"RUA EDSON PEREIRA DA SILVA","v":25},{"d":1,"s":"02","q":"002","l":"RUA EDSON TENORIO FILHO","v":100},{"d":1,"s":"02","q":"003","l":"RUA EDSON TENORIO FILHO","v":100},{"d":1,"s":"02","q":"005","l":"RUA EDSON TENORIO FILHO","v":100},{"d":1,"s":"02","q":"006","l":"RUA EDSON TENORIO FILHO","v":100},{"d":1,"s":"02","q":"008","l":"RUA EDSON TENORIO FILHO","v":100},{"d":1,"s":"02","q":"128","l":"RUA ELIS REGINA","v":25},{"d":1,"s":"02","q":"129","l":"RUA ELIS REGINA","v":25},{"d":1,"s":"01","q":"063","l":"RUA EM PROJETO","v":35},{"d":1,"s":"01","q":"004","l":"RUA EM PROJETO (BECO S/D 01)","v":40},{"d":1,"s":"01","q":"006","l":"RUA EM PROJETO (BECO S/D 01)","v":40},{"d":1,"s":"01","q":"006","l":"RUA EM PROJETO (BECO S/D 02)","v":40},{"d":1,"s":"01","q":"053","l":"RUA EM PROJETO (BECO S/D 02)","v":40},{"d":1,"s":"02","q":"203","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"204","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"205","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"206","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"207","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"208","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"209","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"210","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"211","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"212","l":"RUA EM PROJETO AS A01","v":90},{"d":1,"s":"02","q":"210","l":"RUA EM PROJETO AS A02","v":90},{"d":1,"s":"02","q":"212","l":"RUA EM PROJETO AS A02","v":90},{"d":1,"s":"02","q":"209","l":"RUA EM PROJETO AS A03","v":90},{"d":1,"s":"02","q":"210","l":"RUA EM PROJETO AS A03","v":90},{"d":1,"s":"02","q":"207","l":"RUA EM PROJETO AS A04","v":90},{"d":1,"s":"02","q":"209","l":"RUA EM PROJETO AS A04","v":90},{"d":1,"s":"02","q":"205","l":"RUA EM PROJETO AS A05","v":90},{"d":1,"s":"02","q":"207","l":"RUA EM PROJETO AS A05","v":90},{"d":1,"s":"02","q":"204","l":"RUA EM PROJETO AS A06","v":90},{"d":1,"s":"02","q":"206","l":"RUA EM PROJETO AS A06","v":90},{"d":1,"s":"02","q":"221","l":"RUA EM PROJETO AS B01","v":90},{"d":1,"s":"02","q":"222","l":"RUA EM PROJETO AS B01","v":90},{"d":1,"s":"02","q":"223","l":"RUA EM PROJETO AS B01","v":90},{"d":1,"s":"02","q":"224","l":"RUA EM PROJETO AS B01","v":90},{"d":1,"s":"02","q":"225","l":"RUA EM PROJETO AS B01","v":90},{"d":1,"s":"02","q":"221","l":"RUA EM PROJETO AS B02","v":90},{"d":1,"s":"02","q":"222","l":"RUA EM PROJETO AS B02","v":90},{"d":1,"s":"02","q":"224","l":"RUA EM PROJETO AS B02","v":90},{"d":1,"s":"02","q":"222","l":"RUA EM PROJETO AS B03","v":90},{"d":1,"s":"02","q":"223","l":"RUA EM PROJETO AS B03","v":90},{"d":1,"s":"02","q":"223","l":"RUA EM PROJETO AS B04","v":90},{"d":1,"s":"02","q":"223","l":"RUA EM PROJETO AS B05","v":90},{"d":1,"s":"02","q":"202","l":"RUA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"215","l":"RUA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"216","l":"RUA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"217","l":"RUA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"218","l":"RUA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"219","l":"RUA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"220","l":"RUA EM PROJETO AS C01","v":90},{"d":1,"s":"02","q":"215","l":"RUA EM PROJETO AS C02","v":90},{"d":1,"s":"02","q":"215","l":"RUA EM PROJETO AS C03","v":90},{"d":1,"s":"02","q":"216","l":"RUA EM PROJETO AS C03","v":90},{"d":1,"s":"02","q":"217","l":"RUA EM PROJETO AS C03","v":90},{"d":1,"s":"02","q":"218","l":"RUA EM PROJETO AS C04","v":90},{"d":1,"s":"02","q":"219","l":"RUA EM PROJETO AS C04","v":90},{"d":1,"s":"02","q":"220","l":"RUA EM PROJETO AS C04","v":90},{"d":1,"s":"02","q":"220","l":"RUA EM PROJETO AS C05","v":90},{"d":1,"s":"02","q":"220","l":"RUA EM PROJETO AS C06","v":90},{"d":1,"s":"02","q":"218","l":"RUA EM PROJETO AS C07","v":90},{"d":1,"s":"02","q":"219","l":"RUA EM PROJETO AS C07","v":90},{"d":1,"s":"02","q":"216","l":"RUA EM PROJETO AS C08","v":90},{"d":1,"s":"02","q":"217","l":"RUA EM PROJETO AS C08","v":90},{"d":1,"s":"03","q":"002","l":"RUA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"018","l":"RUA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"019","l":"RUA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"020","l":"RUA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"037","l":"RUA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"038","l":"RUA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"039","l":"RUA EM PROJETO AV 01","v":150},{"d":1,"s":"03","q":"020","l":"RUA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"021","l":"RUA EM PROJETO AV 02","v":150},{"d":1,"s":"03","q":"021","l":"RUA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"022","l":"RUA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"036","l":"RUA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"037","l":"RUA EM PROJETO AV 03","v":150},{"d":1,"s":"03","q":"023","l":"RUA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"024","l":"RUA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"034","l":"RUA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"035","l":"RUA EM PROJETO AV 04","v":150},{"d":1,"s":"03","q":"024","l":"RUA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"025","l":"RUA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"033","l":"RUA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"034","l":"RUA EM PROJETO AV 05","v":150},{"d":1,"s":"03","q":"025","l":"RUA EM PROJETO AV 06","v":150},{"d":1,"s":"03","q":"026","l":"RUA EM PROJETO AV 06","v":150},{"d":1,"s":"03","q":"032","l":"RUA EM PROJETO AV 06","v":150},{"d":1,"s":"03","q":"033","l":"RUA EM PROJETO AV 06","v":150},{"d":1,"s":"03","q":"026","l":"RUA EM PROJETO AV 07","v":150},{"d":1,"s":"03","q":"027","l":"RUA EM PROJETO AV 07","v":150},{"d":1,"s":"03","q":"031","l":"RUA EM PROJETO AV 07","v":150},{"d":1,"s":"03","q":"032","l":"RUA EM PROJETO AV 07","v":150},{"d":1,"s":"03","q":"028","l":"RUA EM PROJETO AV 08","v":150},{"d":1,"s":"03","q":"029","l":"RUA EM PROJETO AV 08","v":150},{"d":1,"s":"03","q":"029","l":"RUA EM PROJETO AV 09","v":150},{"d":1,"s":"03","q":"030","l":"RUA EM PROJETO AV 09","v":150},{"d":1,"s":"03","q":"030","l":"RUA EM PROJETO AV 10","v":150},{"d":1,"s":"03","q":"018","l":"RUA EM PROJETO AV 11","v":150},{"d":1,"s":"03","q":"019","l":"RUA EM PROJETO AV 11","v":150},{"d":1,"s":"03","q":"003","l":"RUA EM PROJETO AV 12","v":150},{"d":1,"s":"03","q":"004","l":"RUA EM PROJETO AV 12","v":150},{"d":1,"s":"03","q":"015","l":"RUA EM PROJETO AV 12","v":150},{"d":1,"s":"03","q":"016","l":"RUA EM PROJETO AV 12","v":150},{"d":1,"s":"03","q":"004","l":"RUA EM PROJETO AV 13","v":150},{"d":1,"s":"03","q":"005","l":"RUA EM PROJETO AV 13","v":150},{"d":1,"s":"03","q":"014","l":"RUA EM PROJETO AV 13","v":150},{"d":1,"s":"03","q":"015","l":"RUA EM PROJETO AV 13","v":150},{"d":1,"s":"03","q":"005","l":"RUA EM PROJETO AV 14","v":150},{"d":1,"s":"03","q":"006","l":"RUA EM PROJETO AV 14","v":150},{"d":1,"s":"03","q":"013","l":"RUA EM PROJETO AV 14","v":150},{"d":1,"s":"03","q":"014","l":"RUA EM PROJETO AV 14","v":150},{"d":1,"s":"03","q":"006","l":"RUA EM PROJETO AV 15","v":150},{"d":1,"s":"03","q":"007","l":"RUA EM PROJETO AV 15","v":150},{"d":1,"s":"03","q":"012","l":"RUA EM PROJETO AV 15","v":150},{"d":1,"s":"03","q":"013","l":"RUA EM PROJETO AV 15","v":150},{"d":1,"s":"03","q":"008","l":"RUA EM PROJETO AV 16","v":150},{"d":1,"s":"03","q":"009","l":"RUA EM PROJETO AV 16","v":150},{"d":1,"s":"03","q":"009","l":"RUA EM PROJETO AV 17","v":150},{"d":1,"s":"03","q":"010","l":"RUA EM PROJETO AV 17","v":150},{"d":1,"s":"03","q":"001","l":"RUA EM PROJETO AV 18","v":150},{"d":1,"s":"03","q":"008","l":"RUA EM PROJETO AV 18","v":150},{"d":1,"s":"03","q":"009","l":"RUA EM PROJETO AV 18","v":150},{"d":1,"s":"03","q":"017","l":"RUA EM PROJETO AV 19","v":150},{"d":1,"s":"03","q":"008","l":"RUA EM PROJETO AV 20","v":150},{"d":1,"s":"03","q":"011","l":"RUA EM PROJETO AV 20","v":150},{"d":1,"s":"01","q":"095","l":"RUA EM PROJETO T 01","v":35},{"d":1,"s":"01","q":"096","l":"RUA EM PROJETO T 01","v":35},{"d":1,"s":"01","q":"092","l":"RUA EM PROJETO T 03","v":35},{"d":1,"s":"01","q":"093","l":"RUA EM PROJETO T 03","v":35},{"d":1,"s":"01","q":"094","l":"RUA EM PROJETO T 03","v":35},{"d":1,"s":"01","q":"095","l":"RUA EM PROJETO T 03","v":35},{"d":1,"s":"01","q":"099","l":"RUA EM PROJETO T 03","v":35},{"d":1,"s":"01","q":"095","l":"RUA EM PROJETO T 04","v":35},{"d":1,"s":"01","q":"096","l":"RUA EM PROJETO T 04","v":35},{"d":1,"s":"01","q":"097","l":"RUA EM PROJETO T 04","v":35},{"d":1,"s":"01","q":"098","l":"RUA EM PROJETO T 04","v":35},{"d":1,"s":"01","q":"093","l":"RUA EM PROJETO T 05","v":35},{"d":1,"s":"01","q":"099","l":"RUA EM PROJETO T 07","v":35},{"d":1,"s":"01","q":"100","l":"RUA EM PROJETO T 07","v":35},{"d":1,"s":"01","q":"099","l":"RUA EM PROJETO T 08","v":35},{"d":1,"s":"01","q":"094","l":"RUA EM PROJETO T 09","v":35},{"d":1,"s":"01","q":"095","l":"RUA EM PROJETO T 09","v":35},{"d":1,"s":"01","q":"098","l":"RUA EM PROJETO T 09","v":35},{"d":1,"s":"01","q":"093","l":"RUA EM PROJETO T 10","v":35},{"d":1,"s":"01","q":"094","l":"RUA EM PROJETO T 10","v":35},{"d":1,"s":"01","q":"092","l":"RUA EM PROJETO T 11","v":35},{"d":1,"s":"01","q":"093","l":"RUA EM PROJETO T 11","v":35},{"d":1,"s":"01","q":"092","l":"RUA EM PROJETO T 12","v":35},{"d":1,"s":"01","q":"074","l":"RUA EMILIANO ALVES DOS SANTOS","v":15},{"d":1,"s":"01","q":"075","l":"RUA EMILIANO ALVES DOS SANTOS","v":15},{"d":1,"s":"02","q":"134","l":"RUA ERALDO ALMEIDA DA SILVA","v":25},{"d":1,"s":"02","q":"135","l":"RUA ERALDO ALMEIDA DA SILVA","v":25},{"d":1,"s":"01","q":"003","l":"RUA ERONILDES SALDANHA LINS","v":40},{"d":1,"s":"01","q":"005","l":"RUA ERONILDES SALDANHA LINS","v":40},{"d":1,"s":"02","q":"054","l":"RUA ESCRITOR FELIX L JUNIOR","v":130},{"d":1,"s":"02","q":"055","l":"RUA ESCRITOR FELIX L JUNIOR","v":130},{"d":1,"s":"02","q":"056","l":"RUA ESCRITOR FELIX L JUNIOR","v":130},{"d":1,"s":"02","q":"057","l":"RUA ESCRITOR FELIX L JUNIOR","v":130},{"d":1,"s":"02","q":"058","l":"RUA ESCRITOR FELIX L JUNIOR","v":100},{"d":1,"s":"02","q":"060","l":"RUA ESCRITOR FELIX L JUNIOR","v":130},{"d":1,"s":"02","q":"061","l":"RUA ESCRITOR FELIX L JUNIOR","v":100},{"d":1,"s":"02","q":"085","l":"RUA ESCRITOR JORGE DE LIMA","v":110},{"d":1,"s":"02","q":"102","l":"RUA ESCRITOR JORGE DE LIMA","v":55},{"d":1,"s":"02","q":"199","l":"RUA ESCRITOR JORGE DE LIMA","v":55},{"d":1,"s":"01","q":"055","l":"RUA ESTER LEOPOLDINA","v":15},{"d":1,"s":"01","q":"056","l":"RUA ESTER LEOPOLDINA","v":15},{"d":1,"s":"02","q":"018","l":"RUA ESTUDANTE B. VILELA","v":40},{"d":1,"s":"02","q":"019","l":"RUA ESTUDANTE B. VILELA","v":40},{"d":1,"s":"02","q":"021","l":"RUA ESTUDANTE B. VILELA","v":40},{"d":1,"s":"02","q":"022","l":"RUA ESTUDANTE B. VILELA","v":40},{"d":1,"s":"02","q":"029","l":"RUA ESTUDANTE B. VILELA","v":40},{"d":1,"s":"02","q":"065","l":"RUA ETELVINA G FERREIRA","v":130},{"d":1,"s":"02","q":"066","l":"RUA ETELVINA G FERREIRA","v":55},{"d":1,"s":"01","q":"013","l":"RUA EUFROSINA CAVALCANTE DE SOUZA","v":55},{"d":1,"s":"01","q":"014","l":"RUA EUFROSINA CAVALCANTE DE SOUZA","v":55},{"d":1,"s":"01","q":"017","l":"RUA EUFROSINA CAVALCANTE DE SOUZA","v":55},{"d":1,"s":"01","q":"053","l":"RUA EUFROSINA CAVALCANTE DE SOUZA","v":55},{"d":1,"s":"02","q":"010","l":"RUA EURICO TENORIO DE ALBUQUERQUE","v":100},{"d":1,"s":"02","q":"012","l":"RUA EURICO TENORIO DE ALBUQUERQUE","v":100},{"d":1,"s":"02","q":"081","l":"RUA EURIDES CESAR DE ARAUJO","v":55},{"d":1,"s":"02","q":"082","l":"RUA EURIDES CESAR DE ARAUJO","v":55},{"d":1,"s":"02","q":"129","l":"RUA FRANCISCO BALBINO DA SILVA","v":25},{"d":1,"s":"02","q":"130","l":"RUA FRANCISCO BALBINO DA SILVA","v":25},{"d":1,"s":"02","q":"072","l":"RUA FRANCISCO DAMASO SAMPAIO","v":55},{"d":1,"s":"02","q":"073","l":"RUA FRANCISCO DAMASO SAMPAIO","v":55},{"d":1,"s":"02","q":"087","l":"RUA FRANCISCO J P M DE CARVALHO","v":100},{"d":1,"s":"02","q":"197","l":"RUA FRANCISCO J P M DE CARVALHO","v":100},{"d":1,"s":"02","q":"108","l":"RUA FRANCISCO REDONDO LOPES","v":25},{"d":1,"s":"02","q":"109","l":"RUA FRANCISCO REDONDO LOPES","v":25},{"d":1,"s":"02","q":"038","l":"RUA GENERAL MARIO DE C. LIMA","v":100},{"d":1,"s":"02","q":"039","l":"RUA GENERAL MARIO DE C. LIMA","v":100},{"d":1,"s":"02","q":"069","l":"RUA GERCINO CIQUEIRA","v":100},{"d":1,"s":"02","q":"070","l":"RUA GERCINO CIQUEIRA","v":100},{"d":1,"s":"02","q":"035","l":"RUA GILSON ROCHA DOS SANTOS","v":40},{"d":1,"s":"02","q":"075","l":"RUA GOV AFRANIO LAJES","v":55},{"d":1,"s":"02","q":"076","l":"RUA GOV AFRANIO LAJES","v":55},{"d":1,"s":"01","q":"005","l":"RUA GOV DIVALDO SURUAGY","v":40},{"d":1,"s":"01","q":"007","l":"RUA GOV DIVALDO SURUAGY","v":40},{"d":1,"s":"01","q":"009","l":"RUA GOV DIVALDO SURUAGY","v":55},{"d":1,"s":"01","q":"010","l":"RUA GOV DIVALDO SURUAGY","v":55},{"d":1,"s":"02","q":"068","l":"RUA GOV GUILHERME PALMEIRA","v":100},{"d":1,"s":"02","q":"069","l":"RUA GOV GUILHERME PALMEIRA","v":100},{"d":1,"s":"02","q":"024","l":"RUA GOV. LUIZ CAVALCANTE","v":40},{"d":1,"s":"02","q":"025","l":"RUA GOV. LUIZ CAVALCANTE","v":40},{"d":1,"s":"02","q":"026","l":"RUA GOV. LUIZ CAVALCANTE","v":40},{"d":1,"s":"02","q":"028","l":"RUA GOV. LUIZ CAVALCANTE","v":40},{"d":1,"s":"02","q":"126","l":"RUA GRACILIANO RAMOS","v":25},{"d":1,"s":"02","q":"127","l":"RUA GRACILIANO RAMOS","v":25},{"d":1,"s":"02","q":"119","l":"RUA HORACIO TENORIO DE ALBUQUERQUE","v":25},{"d":1,"s":"02","q":"121","l":"RUA HORACIO TENORIO DE ALBUQUERQUE","v":25},{"d":1,"s":"02","q":"049","l":"RUA INDUSTRIAL ALOISIO BEZERRA","v":130},{"d":1,"s":"02","q":"050","l":"RUA INDUSTRIAL ALOISIO BEZERRA","v":100},{"d":1,"s":"02","q":"051","l":"RUA INDUSTRIAL ALOISIO BEZERRA","v":130},{"d":1,"s":"02","q":"052","l":"RUA INDUSTRIAL ALOISIO BEZERRA","v":100},{"d":1,"s":"02","q":"101","l":"RUA IRAILDO SOUZA VILELA","v":35},{"d":1,"s":"02","q":"102","l":"RUA IRAILDO SOUZA VILELA","v":55},{"d":1,"s":"02","q":"189","l":"RUA IRAILDO SOUZA VILELA","v":20},{"d":1,"s":"02","q":"190","l":"RUA IRAILDO SOUZA VILELA","v":20},{"d":1,"s":"02","q":"125","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"126","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"127","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"128","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"129","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"130","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"131","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"132","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"133","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"134","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"135","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"136","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"137","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"138","l":"RUA ISABEL G FERREIRA","v":25},{"d":1,"s":"02","q":"172","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"173","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"177","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"178","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"179","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"180","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"181","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"182","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"183","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"184","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"188","l":"RUA ISABEL G FERREIRA","v":20},{"d":1,"s":"02","q":"022","l":"RUA JOAO ANTONIO DO AMARAL","v":40},{"d":1,"s":"02","q":"029","l":"RUA JOAO ANTONIO DO AMARAL","v":40},{"d":1,"s":"01","q":"080","l":"RUA JOAO BATISTA DO NASCIMENTO","v":15},{"d":1,"s":"01","q":"081","l":"RUA JOAO BATISTA DO NASCIMENTO","v":15},{"d":1,"s":"02","q":"002","l":"RUA JOAO CUPERTINO VILELA","v":100},{"d":1,"s":"02","q":"005","l":"RUA JOAO CUPERTINO VILELA","v":100},{"d":1,"s":"02","q":"124","l":"RUA JOAO DO O DA SILVA","v":25},{"d":1,"s":"02","q":"193","l":"RUA JOAO DO O DA SILVA","v":25},{"d":1,"s":"01","q":"003","l":"RUA JOAO FLORENCIO","v":50},{"d":1,"s":"01","q":"004","l":"RUA JOAO FLORENCIO","v":50},{"d":1,"s":"01","q":"020","l":"RUA JOAO FLORENCIO","v":50},{"d":1,"s":"01","q":"052","l":"RUA JOAO FLORENCIO","v":50},{"d":1,"s":"02","q":"013","l":"RUA JOAO MAMEDE","v":50},{"d":1,"s":"02","q":"014","l":"RUA JOAO MAMEDE","v":40},{"d":1,"s":"02","q":"015","l":"RUA JOAO MAMEDE","v":40},{"d":1,"s":"02","q":"016","l":"RUA JOAO MAMEDE","v":40},{"d":1,"s":"02","q":"017","l":"RUA JOAO MAMEDE","v":40},{"d":1,"s":"02","q":"018","l":"RUA JOAO MAMEDE","v":40},{"d":1,"s":"02","q":"019","l":"RUA JOAO MAMEDE","v":40},{"d":1,"s":"01","q":"033","l":"RUA JOAO M. SILVA","v":50},{"d":1,"s":"01","q":"034","l":"RUA JOAO M. SILVA","v":50},{"d":1,"s":"02","q":"111","l":"RUA JOAO VALDEVINO","v":25},{"d":1,"s":"02","q":"112","l":"RUA JOAO VALDEVINO","v":25},{"d":1,"s":"01","q":"082","l":"RUA JOSE ANTERO DA SILVA","v":15},{"d":1,"s":"01","q":"083","l":"RUA JOSE ANTERO DA SILVA","v":15},{"d":1,"s":"01","q":"076","l":"RUA JOSE ANTONIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"077","l":"RUA JOSE ANTONIO DOS SANTOS","v":15},{"d":1,"s":"02","q":"018","l":"RUA JOSE CARLOS MONTEIRO","v":40},{"d":1,"s":"02","q":"019","l":"RUA JOSE CARLOS MONTEIRO","v":40},{"d":1,"s":"02","q":"020","l":"RUA JOSE CARLOS MONTEIRO","v":40},{"d":1,"s":"02","q":"021","l":"RUA JOSE CARLOS MONTEIRO","v":40},{"d":1,"s":"02","q":"022","l":"RUA JOSE CARLOS MONTEIRO","v":40},{"d":1,"s":"01","q":"073","l":"RUA JOSE CELESTINO DOS SANTOS","v":15},{"d":1,"s":"01","q":"074","l":"RUA JOSE CELESTINO DOS SANTOS","v":15},{"d":1,"s":"01","q":"075","l":"RUA JOSE CELESTINO DOS SANTOS","v":15},{"d":1,"s":"01","q":"076","l":"RUA JOSE CELESTINO DOS SANTOS","v":15},{"d":1,"s":"01","q":"077","l":"RUA JOSE CELESTINO DOS SANTOS","v":15},{"d":1,"s":"01","q":"078","l":"RUA JOSE CELESTINO DOS SANTOS","v":15},{"d":1,"s":"02","q":"064","l":"RUA JOSE CONDE","v":130},{"d":1,"s":"02","q":"065","l":"RUA JOSE CONDE","v":130},{"d":1,"s":"01","q":"056","l":"RUA JOSE ELEUTERIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"057","l":"RUA JOSE ELEUTERIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"069","l":"RUA JOSE EMIDIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"070","l":"RUA JOSE EMIDIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"088","l":"RUA JOSE EMIDIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"089","l":"RUA JOSE EMIDIO DOS SANTOS","v":15},{"d":1,"s":"02","q":"028","l":"RUA JOSE F DE ANDRADE","v":55},{"d":1,"s":"01","q":"053","l":"RUA JOSE F DE ANDRADE","v":55},{"d":1,"s":"01","q":"064","l":"RUA JOSE F DE ANDRADE","v":55},{"d":1,"s":"01","q":"042","l":"RUA JOSE FRANCISCO DA SILVA","v":35},{"d":1,"s":"01","q":"043","l":"RUA JOSE FRANCISCO DA SILVA","v":35},{"d":1,"s":"01","q":"063","l":"RUA JOSE FRANCISCO DA SILVA","v":35},{"d":1,"s":"01","q":"071","l":"RUA JOSE FRANCISCO DA SILVA","v":35},{"d":1,"s":"01","q":"090","l":"RUA JOSE FRANCISCO DA SILVA","v":35},{"d":1,"s":"01","q":"060","l":"RUA JOSE FRANCISCO DE PAULA","v":35},{"d":1,"s":"01","q":"072","l":"RUA JOSE FRANCISCO DE PAULA","v":35},{"d":1,"s":"01","q":"063","l":"RUA JOSE FRANCISCO DOS SANTOS","v":35},{"d":1,"s":"01","q":"090","l":"RUA JOSE FRANCISCO DOS SANTOS","v":35},{"d":1,"s":"01","q":"091","l":"RUA JOSE FRANCISCO DOS SANTOS","v":35},{"d":1,"s":"01","q":"054","l":"RUA JOSE FRANCISCO DUARTE","v":15},{"d":1,"s":"01","q":"055","l":"RUA JOSE FRANCISCO DUARTE","v":15},{"d":1,"s":"01","q":"012","l":"RUA JOSE MARCOS DA SILVA","v":55},{"d":1,"s":"01","q":"013","l":"RUA JOSE MARCOS DA SILVA","v":55},{"d":1,"s":"01","q":"053","l":"RUA JOSE MARCOS DA SILVA","v":55},{"d":1,"s":"01","q":"020","l":"RUA JOSE OTAVIO VIEIRA","v":15},{"d":1,"s":"01","q":"021","l":"RUA JOSE OTAVIO VIEIRA","v":15},{"d":1,"s":"01","q":"022","l":"RUA JOSE OTAVIO VIEIRA","v":15},{"d":1,"s":"01","q":"051","l":"RUA JOSE OTAVIO VIEIRA","v":15},{"d":1,"s":"02","q":"095","l":"RUA JOSE ROSA DOS SANTOS","v":35},{"d":1,"s":"02","q":"096","l":"RUA JOSE ROSA DOS SANTOS","v":35},{"d":1,"s":"02","q":"004","l":"RUA JOSE SEVERIANO DOS SANTOS","v":150},{"d":1,"s":"02","q":"005","l":"RUA JOSE SEVERIANO DOS SANTOS","v":100},{"d":1,"s":"02","q":"007","l":"RUA JOSE SEVERIANO DOS SANTOS","v":150},{"d":1,"s":"02","q":"008","l":"RUA JOSE SEVERIANO DOS SANTOS","v":100},{"d":1,"s":"01","q":"063","l":"RUA JOSE SILVINO DOS SANTOS","v":35},{"d":1,"s":"01","q":"028","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"029","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"030","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"032","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"033","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"034","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"042","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"053","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"061","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"065","l":"RUA JOSE V DE ANDRADE","v":50},{"d":1,"s":"01","q":"007","l":"RUA JOSE V DOS SANTOS","v":40},{"d":1,"s":"01","q":"008","l":"RUA JOSE V DOS SANTOS","v":40},{"d":1,"s":"01","q":"009","l":"RUA JOSE V DOS SANTOS","v":55},{"d":1,"s":"01","q":"010","l":"RUA JOSE V DOS SANTOS","v":55},{"d":1,"s":"01","q":"012","l":"RUA JOSE V DOS SANTOS","v":55},{"d":1,"s":"01","q":"013","l":"RUA JOSE V DOS SANTOS","v":55},{"d":1,"s":"01","q":"014","l":"RUA JOSE V DOS SANTOS","v":55},{"d":1,"s":"01","q":"015","l":"RUA JOSE V DOS SANTOS","v":55},{"d":1,"s":"01","q":"014","l":"RUA JOSE V. SANTOS (07 DE SETEMBRO)","v":55},{"d":1,"s":"01","q":"015","l":"RUA JOSE V. SANTOS (07 DE SETEMBRO)","v":55},{"d":1,"s":"01","q":"017","l":"RUA JOSE V. SANTOS (07 DE SETEMBRO)","v":55},{"d":1,"s":"01","q":"018","l":"RUA JOSE V. SANTOS (07 DE SETEMBRO)","v":55},{"d":1,"s":"02","q":"123","l":"RUA JOSE WELLINGTON DOS SANTOS","v":25},{"d":1,"s":"02","q":"124","l":"RUA JOSE WELLINGTON DOS SANTOS","v":25},{"d":1,"s":"02","q":"193","l":"RUA JOSE WELLINGTON DOS SANTOS","v":25},{"d":1,"s":"01","q":"075","l":"RUA JOSEFA EULALIA DA SILVA","v":15},{"d":1,"s":"01","q":"076","l":"RUA JOSEFA EULALIA DA SILVA","v":15},{"d":1,"s":"02","q":"087","l":"RUA LAIR CORREIA DA SILVA","v":35},{"d":1,"s":"02","q":"088","l":"RUA LAIR CORREIA DA SILVA","v":35},{"d":1,"s":"01","q":"045","l":"RUA LEANDRO","v":150},{"d":1,"s":"01","q":"046","l":"RUA LEANDRO","v":150},{"d":1,"s":"01","q":"042","l":"RUA LUCIO MARINHO DA CRUZ","v":35},{"d":1,"s":"01","q":"065","l":"RUA LUCIO MARINHO DA CRUZ","v":35},{"d":1,"s":"01","q":"071","l":"RUA LUCIO MARINHO DA CRUZ","v":35},{"d":1,"s":"01","q":"020","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"022","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"023","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"024","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"026","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"029","l":"RUA LUIZ DE FRANCA","v":35},{"d":1,"s":"01","q":"051","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"054","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"055","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"056","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"057","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"073","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"01","q":"078","l":"RUA LUIZ DE FRANCA","v":15},{"d":1,"s":"02","q":"097","l":"RUA LUIZ EDUARDO GUIMARAES SANTOS","v":35},{"d":1,"s":"02","q":"098","l":"RUA LUIZ EDUARDO GUIMARAES SANTOS","v":35},{"d":1,"s":"01","q":"034","l":"RUA MAE LAURA","v":50},{"d":1,"s":"01","q":"033","l":"RUA MAE LAURA","v":50},{"d":1,"s":"01","q":"083","l":"RUA MANOEL CASSIMIRO VIEIRA","v":15},{"d":1,"s":"01","q":"084","l":"RUA MANOEL CASSIMIRO VIEIRA","v":15},{"d":1,"s":"02","q":"063","l":"RUA MANOEL CAVALCANTE","v":130},{"d":1,"s":"02","q":"064","l":"RUA MANOEL CAVALCANTE","v":130},{"d":1,"s":"02","q":"094","l":"RUA MANOEL DE ALMEIDA VIEIRA","v":35},{"d":1,"s":"02","q":"095","l":"RUA MANOEL DE ALMEIDA VIEIRA","v":35},{"d":1,"s":"02","q":"031","l":"RUA MANOEL E DA SILVA","v":40},{"d":1,"s":"02","q":"032","l":"RUA MANOEL E DA SILVA","v":40},{"d":1,"s":"02","q":"033","l":"RUA MANOEL E DA SILVA","v":40},{"d":1,"s":"01","q":"086","l":"RUA MANOEL EMIDIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"087","l":"RUA MANOEL EMIDIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"088","l":"RUA MANOEL EMIDIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"089","l":"RUA MANOEL EMIDIO DOS SANTOS","v":15},{"d":1,"s":"01","q":"009","l":"RUA MANOEL G FERREIRA","v":55},{"d":1,"s":"01","q":"010","l":"RUA MANOEL G FERREIRA","v":55},{"d":1,"s":"01","q":"014","l":"RUA MANOEL G FERREIRA","v":55},{"d":1,"s":"01","q":"015","l":"RUA MANOEL G FERREIRA","v":55},{"d":1,"s":"01","q":"017","l":"RUA MANOEL G FERREIRA","v":55},{"d":1,"s":"01","q":"018","l":"RUA MANOEL G FERREIRA","v":55},{"d":1,"s":"02","q":"127","l":"RUA MANOEL GARRINCHA","v":25},{"d":1,"s":"02","q":"128","l":"RUA MANOEL GARRINCHA","v":25},{"d":1,"s":"02","q":"088","l":"RUA MANOEL GERALDO DA CRUZ","v":35},{"d":1,"s":"02","q":"089","l":"RUA MANOEL GERALDO DA CRUZ","v":35},{"d":1,"s":"01","q":"002","l":"RUA MANOEL RODRIGUES GOUVEIA","v":100},{"d":1,"s":"01","q":"027","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"01","q":"067","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"01","q":"069","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"01","q":"080","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"01","q":"081","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"01","q":"082","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"01","q":"083","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"01","q":"084","l":"RUA MANOEL RODRIGUES GOUVEIA","v":15},{"d":1,"s":"02","q":"106","l":"RUA MANOEL VILANOVA LOPES","v":25},{"d":1,"s":"02","q":"107","l":"RUA MANOEL VILANOVA LOPES","v":25},{"d":1,"s":"02","q":"082","l":"RUA MARECHAL DEODORO DA FONSECA","v":55},{"d":1,"s":"02","q":"083","l":"RUA MARECHAL DEODORO DA FONSECA","v":55},{"d":1,"s":"02","q":"056","l":"RUA MARECHAL DO AR EDUARDO GOMES","v":130},{"d":1,"s":"02","q":"057","l":"RUA MARECHAL DO AR EDUARDO GOMES","v":130},{"d":1,"s":"02","q":"083","l":"RUA MARECHAL FLORIANO PEIXOTO","v":55},{"d":1,"s":"02","q":"084","l":"RUA MARECHAL FLORIANO PEIXOTO","v":55},{"d":1,"s":"02","q":"071","l":"RUA MARGARIDA OITICICA LIMA","v":100},{"d":1,"s":"02","q":"072","l":"RUA MARGARIDA OITICICA LIMA","v":100},{"d":1,"s":"02","q":"103","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"139","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"148","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"149","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"150","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"151","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"152","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"153","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"02","q":"194","l":"RUA MARIA A G. CAVALCANTE","v":25},{"d":1,"s":"01","q":"021","l":"RUA MARIA ANTONIETA DE A. SANTOS","v":15},{"d":1,"s":"01","q":"022","l":"RUA MARIA ANTONIETA DE A. SANTOS","v":15},{"d":1,"s":"01","q":"024","l":"RUA MARIA ANTONIETA DE A. SANTOS","v":15},{"d":1,"s":"01","q":"067","l":"RUA MARIA ANTONIETA DE A. SANTOS","v":15},{"d":1,"s":"01","q":"068","l":"RUA MARIA ANTONIETA DE A. SANTOS","v":15},{"d":1,"s":"02","q":"098","l":"RUA MARIA INES DE SOUZA","v":35},{"d":1,"s":"02","q":"099","l":"RUA MARIA INES DE SOUZA","v":35},{"d":1,"s":"02","q":"055","l":"RUA MARIA IVONE DE SA BOMFIM","v":130},{"d":1,"s":"02","q":"056","l":"RUA MARIA IVONE DE SA BOMFIM","v":130},{"d":1,"s":"02","q":"122","l":"RUA MARIA JOSE DA SILVA","v":25},{"d":1,"s":"02","q":"123","l":"RUA MARIA JOSE DA SILVA","v":25},{"d":1,"s":"02","q":"080","l":"RUA MARIA JOSE PEIXOTO LIMA","v":55},{"d":1,"s":"02","q":"081","l":"RUA MARIA JOSE PEIXOTO LIMA","v":55},{"d":1,"s":"02","q":"062","l":"RUA MARIA JULIA VIEIRA","v":130},{"d":1,"s":"02","q":"063","l":"RUA MARIA JULIA VIEIRA","v":130},{"d":1,"s":"01","q":"028","l":"RUA MARIA LUIZA G. CAVALCANTE","v":55},{"d":1,"s":"01","q":"064","l":"RUA MARIA LUIZA G. CAVALCANTE","v":55},{"d":1,"s":"01","q":"065","l":"RUA MARIA VILELA DOS SANTOS","v":35},{"d":1,"s":"02","q":"070","l":"RUA MARISTELA C CAZZANEO","v":100},{"d":1,"s":"02","q":"071","l":"RUA MARISTELA C CAZZANEO","v":100},{"d":1,"s":"02","q":"135","l":"RUA MASSARANDUBA","v":25},{"d":1,"s":"02","q":"136","l":"RUA MASSARANDUBA","v":25},{"d":1,"s":"02","q":"011","l":"RUA MEDINA CAVALCANTE SILVA","v":130},{"d":1,"s":"02","q":"012","l":"RUA MEDINA CAVALCANTE SILVA","v":100},{"d":1,"s":"02","q":"036","l":"RUA MEDINA CAVALCANTE SILVA","v":130},{"d":1,"s":"02","q":"037","l":"RUA MEDINA CAVALCANTE SILVA","v":130},{"d":1,"s":"02","q":"038","l":"RUA MEDINA CAVALCANTE SILVA","v":100},{"d":1,"s":"02","q":"039","l":"RUA MEDINA CAVALCANTE SILVA","v":100},{"d":1,"s":"02","q":"104","l":"RUA MERCEDES COSTA DE ANDRADE","v":25},{"d":1,"s":"02","q":"105","l":"RUA MERCEDES COSTA DE ANDRADE","v":25},{"d":1,"s":"01","q":"029","l":"RUA MIGUEL GERALDO","v":35},{"d":1,"s":"01","q":"054","l":"RUA MIGUEL GERALDO","v":15},{"d":1,"s":"01","q":"010","l":"RUA MIRTILO G. FERREIRA","v":55},{"d":1,"s":"01","q":"011","l":"RUA MIRTILO G. FERREIRA","v":180},{"d":1,"s":"01","q":"015","l":"RUA MIRTILO G. FERREIRA","v":55},{"d":1,"s":"01","q":"016","l":"RUA MIRTILO G. FERREIRA","v":180},{"d":1,"s":"01","q":"018","l":"RUA MIRTILO G. FERREIRA","v":55},{"d":1,"s":"01","q":"019","l":"RUA MIRTILO G. FERREIRA","v":180},{"d":1,"s":"01","q":"028","l":"RUA MIRTILO G. FERREIRA","v":55},{"d":1,"s":"01","q":"053","l":"RUA MIRTILO G. FERREIRA","v":55},{"d":1,"s":"02","q":"077","l":"RUA MOEMA ROCHA CAVALCANTE LOPES","v":55},{"d":1,"s":"02","q":"078","l":"RUA MOEMA ROCHA CAVALCANTE LOPES","v":55},{"d":1,"s":"02","q":"074","l":"RUA MONS HIDELERANDO GUIMARAES","v":55},{"d":1,"s":"02","q":"075","l":"RUA MONS HIDELERANDO GUIMARAES","v":55},{"d":1,"s":"02","q":"009","l":"RUA MURILO G FERREIRA","v":130},{"d":1,"s":"02","q":"010","l":"RUA MURILO G FERREIRA","v":100},{"d":1,"s":"02","q":"011","l":"RUA MURILO G FERREIRA","v":130},{"d":1,"s":"02","q":"012","l":"RUA MURILO G FERREIRA","v":100},{"d":1,"s":"01","q":"026","l":"RUA NESTOR ROSENDO DE PAULA","v":15},{"d":1,"s":"01","q":"044","l":"RUA NESTOR ROSENDO DE PAULA","v":15},{"d":1,"s":"01","q":"054","l":"RUA NESTOR ROSENDO DE PAULA","v":15},{"d":1,"s":"01","q":"055","l":"RUA NESTOR ROSENDO DE PAULA","v":15},{"d":1,"s":"01","q":"056","l":"RUA NESTOR ROSENDO DE PAULA","v":15},{"d":1,"s":"01","q":"057","l":"RUA NESTOR ROSENDO DE PAULA","v":15},{"d":1,"s":"01","q":"073","l":"RUA NOEMIA DOS SANTOS","v":15},{"d":1,"s":"01","q":"074","l":"RUA NOEMIA DOS SANTOS","v":15},{"d":1,"s":"02","q":"118","l":"RUA ODILON RODRIGUES DOS SANTOS","v":25},{"d":1,"s":"02","q":"121","l":"RUA ODILON RODRIGUES DOS SANTOS","v":25},{"d":1,"s":"02","q":"122","l":"RUA ODILON RODRIGUES DOS SANTOS","v":25},{"d":1,"s":"01","q":"007","l":"RUA PALMIRA PALMEIRA","v":40},{"d":1,"s":"01","q":"063","l":"RUA PC 01 (LOT. PATRICIA CORDEIRO)","v":35},{"d":1,"s":"01","q":"090","l":"RUA PC 01 (LOT. PATRICIA CORDEIRO)","v":35},{"d":1,"s":"01","q":"085","l":"RUA PEDRO DA SILVA LIMA","v":15},{"d":1,"s":"01","q":"086","l":"RUA PEDRO DA SILVA LIMA","v":15},{"d":1,"s":"01","q":"087","l":"RUA PEDRO DA SILVA LIMA","v":15},{"d":1,"s":"02","q":"100","l":"RUA PEDRO SOARES NETO","v":50},{"d":1,"s":"02","q":"101","l":"RUA PEDRO SOARES NETO","v":50},{"d":1,"s":"01","q":"004","l":"RUA PESCADOR J MACHADO","v":40},{"d":1,"s":"01","q":"005","l":"RUA PESCADOR J MACHADO","v":40},{"d":1,"s":"01","q":"006","l":"RUA PESCADOR J MACHADO","v":40},{"d":1,"s":"01","q":"007","l":"RUA PESCADOR J MACHADO","v":40},{"d":1,"s":"02","q":"090","l":"RUA POETA VINICIUS DE MORAES","v":35},{"d":1,"s":"02","q":"091","l":"RUA POETA VINICIUS DE MORAES","v":35},{"d":1,"s":"02","q":"020","l":"RUA PREF ANTONIO S. DE ARAUJO","v":40},{"d":1,"s":"02","q":"021","l":"RUA PREF ANTONIO S. DE ARAUJO","v":40},{"d":1,"s":"02","q":"023","l":"RUA PREF ANTONIO S. DE ARAUJO","v":40},{"d":1,"s":"02","q":"024","l":"RUA PREF ANTONIO S. DE ARAUJO","v":40},{"d":1,"s":"02","q":"030","l":"RUA PREF ANTONIO S. DE ARAUJO","v":40},{"d":1,"s":"02","q":"031","l":"RUA PREF ANTONIO S. DE ARAUJO","v":40},{"d":1,"s":"02","q":"034","l":"RUA PREF ANTONIO S. DE ARAUJO","v":40},{"d":1,"s":"02","q":"020","l":"RUA PREF. JOSE TORRES FILHO","v":40},{"d":1,"s":"02","q":"021","l":"RUA PREF. JOSE TORRES FILHO","v":40},{"d":1,"s":"02","q":"031","l":"RUA PREF. JOSE TORRES FILHO","v":40},{"d":1,"s":"02","q":"033","l":"RUA PREF. JOSE TORRES FILHO","v":40},{"d":1,"s":"02","q":"034","l":"RUA PREF. JOSE TORRES FILHO","v":40},{"d":1,"s":"02","q":"109","l":"RUA PRES TANCREDO NEVES","v":25},{"d":1,"s":"02","q":"110","l":"RUA PRES TANCREDO NEVES","v":25},{"d":1,"s":"01","q":"020","l":"RUA PROF MEDEIA CAVALCANTE","v":15},{"d":1,"s":"01","q":"021","l":"RUA PROF MEDEIA CAVALCANTE","v":15},{"d":1,"s":"01","q":"052","l":"RUA PROF MEDEIA CAVALCANTE","v":100},{"d":1,"s":"01","q":"058","l":"RUA PROF MEDEIA CAVALCANTE","v":100},{"d":1,"s":"02","q":"117","l":"RUA PROF. JOSE MOACIR TEOFILO","v":25},{"d":1,"s":"02","q":"118","l":"RUA PROF. JOSE MOACIR TEOFILO","v":25},{"d":1,"s":"02","q":"023","l":"RUA PROJ. SV3","v":40},{"d":1,"s":"02","q":"026","l":"RUA PROJ. SV3","v":40},{"d":1,"s":"02","q":"038","l":"RUA PROJETADA A 2","v":100},{"d":1,"s":"02","q":"041","l":"RUA PROJETADA A 2","v":100},{"d":1,"s":"02","q":"192","l":"RUA PROJETADA A 2","v":130},{"d":1,"s":"02","q":"040","l":"RUA PROJETADA A.2","v":130},{"d":1,"s":"02","q":"172","l":"RUA PROJETADA BM 100","v":20},{"d":1,"s":"02","q":"173","l":"RUA PROJETADA BM 100","v":20},{"d":1,"s":"02","q":"177","l":"RUA PROJETADA BM 102","v":20},{"d":1,"s":"02","q":"178","l":"RUA PROJETADA BM 102","v":20},{"d":1,"s":"02","q":"182","l":"RUA PROJETADA BM 102","v":20},{"d":1,"s":"02","q":"183","l":"RUA PROJETADA BM 102","v":20},{"d":1,"s":"02","q":"185","l":"RUA PROJETADA BM 102","v":20},{"d":1,"s":"02","q":"186","l":"RUA PROJETADA BM 102","v":20},{"d":1,"s":"02","q":"181","l":"RUA PROJETADA BM 104","v":20},{"d":1,"s":"02","q":"182","l":"RUA PROJETADA BM 104","v":20},{"d":1,"s":"02","q":"183","l":"RUA PROJETADA BM 104","v":20},{"d":1,"s":"02","q":"184","l":"RUA PROJETADA BM 104","v":20},{"d":1,"s":"02","q":"185","l":"RUA PROJETADA BM 104","v":20},{"d":1,"s":"02","q":"186","l":"RUA PROJETADA BM 104","v":20},{"d":1,"s":"02","q":"187","l":"RUA PROJETADA BM 104","v":20},{"d":1,"s":"02","q":"103","l":"RUA PROJETADA BM 108","v":25},{"d":1,"s":"02","q":"061","l":"RUA PROJETADA BM 109","v":100},{"d":1,"s":"02","q":"145","l":"RUA PROJETADA BM 109","v":100},{"d":1,"s":"02","q":"198","l":"RUA PROJETADA BM 109","v":100},{"d":1,"s":"02","q":"114","l":"RUA PROJETADA BM 37","v":25},{"d":1,"s":"02","q":"116","l":"RUA PROJETADA BM 37","v":25},{"d":1,"s":"02","q":"119","l":"RUA PROJETADA BM 41","v":25},{"d":1,"s":"02","q":"121","l":"RUA PROJETADA BM 41","v":25},{"d":1,"s":"02","q":"140","l":"RUA PROJETADA BM 66","v":25},{"d":1,"s":"02","q":"195","l":"RUA PROJETADA BM 66","v":25},{"d":1,"s":"02","q":"141","l":"RUA PROJETADA BM 71","v":20},{"d":1,"s":"02","q":"142","l":"RUA PROJETADA BM 71","v":20},{"d":1,"s":"02","q":"143","l":"RUA PROJETADA BM 71","v":20},{"d":1,"s":"02","q":"144","l":"RUA PROJETADA BM 71","v":20},{"d":1,"s":"02","q":"145","l":"RUA PROJETADA BM 71","v":20},{"d":1,"s":"02","q":"146","l":"RUA PROJETADA BM 71","v":20},{"d":1,"s":"02","q":"200","l":"RUA PROJETADA BM 71","v":20},{"d":1,"s":"02","q":"141","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"143","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"144","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"145","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"146","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"147","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"154","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"155","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"156","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"157","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"158","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"159","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"200","l":"RUA PROJETADA BM 72","v":20},{"d":1,"s":"02","q":"141","l":"RUA PROJETADA BM 74","v":20},{"d":1,"s":"02","q":"143","l":"RUA PROJETADA BM 74","v":20},{"d":1,"s":"02","q":"154","l":"RUA PROJETADA BM 74","v":20},{"d":1,"s":"02","q":"155","l":"RUA PROJETADA BM 74","v":20},{"d":1,"s":"02","q":"143","l":"RUA PROJETADA BM 75","v":20},{"d":1,"s":"02","q":"144","l":"RUA PROJETADA BM 75","v":20},{"d":1,"s":"02","q":"155","l":"RUA PROJETADA BM 75","v":20},{"d":1,"s":"02","q":"156","l":"RUA PROJETADA BM 75","v":20},{"d":1,"s":"02","q":"144","l":"RUA PROJETADA BM 76","v":20},{"d":1,"s":"02","q":"145","l":"RUA PROJETADA BM 77","v":20},{"d":1,"s":"02","q":"146","l":"RUA PROJETADA BM 77","v":20},{"d":1,"s":"02","q":"157","l":"RUA PROJETADA BM 77","v":20},{"d":1,"s":"02","q":"158","l":"RUA PROJETADA BM 77","v":20},{"d":1,"s":"02","q":"158","l":"RUA PROJETADA BM 78","v":20},{"d":1,"s":"02","q":"159","l":"RUA PROJETADA BM 78","v":20},{"d":1,"s":"02","q":"147","l":"RUA PROJETADA BM 79","v":20},{"d":1,"s":"02","q":"159","l":"RUA PROJETADA BM 79","v":20},{"d":1,"s":"02","q":"200","l":"RUA PROJETADA BM 79","v":20},{"d":1,"s":"02","q":"150","l":"RUA PROJETADA BM 80","v":25},{"d":1,"s":"02","q":"151","l":"RUA PROJETADA BM 80","v":25},{"d":1,"s":"02","q":"152","l":"RUA PROJETADA BM 80","v":25},{"d":1,"s":"02","q":"153","l":"RUA PROJETADA BM 80","v":25},{"d":1,"s":"02","q":"154","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"155","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"156","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"157","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"158","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"159","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"160","l":"RUA PROJETADA BM 80","v":25},{"d":1,"s":"02","q":"161","l":"RUA PROJETADA BM 80","v":25},{"d":1,"s":"02","q":"162","l":"RUA PROJETADA BM 80","v":25},{"d":1,"s":"02","q":"163","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"164","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"165","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"166","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"167","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"168","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"169","l":"RUA PROJETADA BM 80","v":20},{"d":1,"s":"02","q":"168","l":"RUA PROJETADA BM 81","v":20},{"d":1,"s":"02","q":"169","l":"RUA PROJETADA BM 81","v":20},{"d":1,"s":"02","q":"167","l":"RUA PROJETADA BM 82","v":20},{"d":1,"s":"02","q":"168","l":"RUA PROJETADA BM 82","v":20},{"d":1,"s":"02","q":"166","l":"RUA PROJETADA BM 83","v":20},{"d":1,"s":"02","q":"167","l":"RUA PROJETADA BM 83","v":20},{"d":1,"s":"02","q":"165","l":"RUA PROJETADA BM 84","v":20},{"d":1,"s":"02","q":"166","l":"RUA PROJETADA BM 84","v":20},{"d":1,"s":"02","q":"164","l":"RUA PROJETADA BM 85","v":20},{"d":1,"s":"02","q":"165","l":"RUA PROJETADA BM 85","v":20},{"d":1,"s":"02","q":"155","l":"RUA PROJETADA BM 84","v":20},{"d":1,"s":"02","q":"163","l":"RUA PROJETADA BM 86","v":20},{"d":1,"s":"02","q":"164","l":"RUA PROJETADA BM 86","v":20},{"d":1,"s":"02","q":"163","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"164","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"165","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"166","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"167","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"168","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"170","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"171","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"174","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"175","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"176","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"180","l":"RUA PROJETADA BM 91","v":20},{"d":1,"s":"02","q":"168","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"169","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"170","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"176","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"179","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"180","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"184","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"187","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"188","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"189","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"190","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"201","l":"RUA PROJETADA BM 92","v":20},{"d":1,"s":"02","q":"175","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"176","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"178","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"179","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"183","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"184","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"186","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"187","l":"RUA PROJETADA BM 94","v":20},{"d":1,"s":"02","q":"174","l":"RUA PROJETADA BM 95","v":20},{"d":1,"s":"02","q":"175","l":"RUA PROJETADA BM 95","v":20},{"d":1,"s":"02","q":"174","l":"RUA PROJETADA BM 96","v":20},{"d":1,"s":"02","q":"175","l":"RUA PROJETADA BM 96","v":20},{"d":1,"s":"02","q":"177","l":"RUA PROJETADA BM 97","v":20},{"d":1,"s":"02","q":"178","l":"RUA PROJETADA BM 97","v":20},{"d":1,"s":"02","q":"171","l":"RUA PROJETADA BM 98","v":20},{"d":1,"s":"02","q":"173","l":"RUA PROJETADA BM 98","v":20},{"d":1,"s":"02","q":"174","l":"RUA PROJETADA BM 98","v":20},{"d":1,"s":"02","q":"177","l":"RUA PROJETADA BM 98","v":20},{"d":1,"s":"02","q":"181","l":"RUA PROJETADA BM 98","v":20},{"d":1,"s":"02","q":"182","l":"RUA PROJETADA BM 98","v":20},{"d":1,"s":"02","q":"145","l":"RUA PROJETADA BM-76","v":20},{"d":1,"s":"02","q":"156","l":"RUA PROJETADA BM-76","v":20},{"d":1,"s":"02","q":"157","l":"RUA PROJETADA BM-76","v":20},{"d":1,"s":"01","q":"059","l":"RUA PROJETADA BS 01 (91)","v":55},{"d":1,"s":"01","q":"062","l":"RUA PROJETADA BS 01 (91)","v":55},{"d":1,"s":"01","q":"030","l":"RUA PROJETADA JB 01","v":55},{"d":1,"s":"01","q":"031","l":"RUA PROJETADA JB 01","v":55},{"d":1,"s":"01","q":"032","l":"RUA PROJETADA JB 01","v":55},{"d":1,"s":"01","q":"030","l":"RUA PROJETADA JB 03","v":55},{"d":1,"s":"01","q":"032","l":"RUA PROJETADA JB 03","v":55},{"d":1,"s":"01","q":"030","l":"RUA PROJETADA JB 04","v":55},{"d":1,"s":"01","q":"031","l":"RUA PROJETADA JB 04","v":55},{"d":1,"s":"01","q":"031","l":"RUA PROJETADA JB 05","v":55},{"d":1,"s":"01","q":"032","l":"RUA PROJETADA JB 05","v":55},{"d":1,"s":"01","q":"027","l":"RUA PROJETADA JN 01","v":15},{"d":1,"s":"02","q":"001","l":"RUA PROJETADA PB-1","v":150},{"d":1,"s":"01","q":"050","l":"RUA PROJETADA PB-1","v":150},{"d":1,"s":"01","q":"008","l":"RUA PROJETADA PC 03","v":55},{"d":1,"s":"01","q":"009","l":"RUA PROJETADA PC 03","v":55},{"d":1,"s":"02","q":"020","l":"RUA PROJETADA R.S-1","v":40},{"d":1,"s":"01","q":"068","l":"RUA PROJETADA RI 07 (Rosa da Ilha)","v":15},{"d":1,"s":"01","q":"070","l":"RUA PROJETADA RI 07 (Rosa da Ilha)","v":15},{"d":1,"s":"01","q":"030","l":"RUA PROJETADA RM 02","v":55},{"d":1,"s":"01","q":"030","l":"RUA PROJETADA RM 03","v":55},{"d":1,"s":"01","q":"061","l":"RUA PROJETADA RM 03","v":55},{"d":1,"s":"01","q":"062","l":"RUA PROJETADA RM 03","v":55},{"d":1,"s":"02","q":"020","l":"RUA PROJETADA RS-2","v":40},{"d":1,"s":"02","q":"024","l":"RUA PROJETADA SV-01","v":40},{"d":1,"s":"02","q":"025","l":"RUA PROJETADA SV-01","v":40},{"d":1,"s":"02","q":"117","l":"RUA RAFAEL PEREIRA DE AGUIAR","v":25},{"d":1,"s":"02","q":"118","l":"RUA RAFAEL PEREIRA DE AGUIAR","v":25},{"d":1,"s":"02","q":"007","l":"RUA REITOR NABUCO LOPES","v":150},{"d":1,"s":"02","q":"008","l":"RUA REITOR NABUCO LOPES","v":100},{"d":1,"s":"02","q":"009","l":"RUA REITOR NABUCO LOPES","v":130},{"d":1,"s":"02","q":"010","l":"RUA REITOR NABUCO LOPES","v":100},{"d":1,"s":"02","q":"064","l":"RUA ROBERTO M DE BRITO","v":130},{"d":1,"s":"02","q":"065","l":"RUA ROBERTO M DE BRITO","v":130},{"d":1,"s":"02","q":"191","l":"RUA ROBERTO M DE BRITO","v":310},{"d":1,"s":"02","q":"035","l":"RUA RONALDO ALVES DE LIMA","v":40},{"d":1,"s":"02","q":"110","l":"RUA ROSA DA FONSECA","v":25},{"d":1,"s":"02","q":"111","l":"RUA ROSA DA FONSECA","v":25},{"d":1,"s":"01","q":"001","l":"RUA SALVADOR APRATTO","v":180},{"d":1,"s":"01","q":"003","l":"RUA SALVADOR APRATTO","v":40},{"d":1,"s":"01","q":"043","l":"RUA SALVADOR V DOS SANTOS","v":35},{"d":1,"s":"01","q":"044","l":"RUA SALVADOR V DOS SANTOS","v":35},{"d":1,"s":"01","q":"063","l":"RUA SALVADOR V DOS SANTOS","v":35},{"d":1,"s":"01","q":"066","l":"RUA SALVADOR V DOS SANTOS","v":35},{"d":1,"s":"01","q":"090","l":"RUA SALVADOR V DOS SANTOS","v":35},{"d":1,"s":"01","q":"086","l":"RUA SEBASTIAO BATISTA DO NASCIMENTO","v":15},{"d":1,"s":"01","q":"087","l":"RUA SEBASTIAO BATISTA DO NASCIMENTO","v":15},{"d":1,"s":"01","q":"088","l":"RUA SEBASTIAO BATISTA DO NASCIMENTO","v":15},{"d":1,"s":"01","q":"089","l":"RUA SEBASTIAO BATISTA DO NASCIMENTO","v":15},{"d":1,"s":"02","q":"036","l":"RUA SENADOR ARNON DE MELO","v":310},{"d":1,"s":"02","q":"037","l":"RUA SENADOR ARNON DE MELO","v":130},{"d":1,"s":"02","q":"192","l":"RUA SENADOR ARNON DE MELO","v":130},{"d":1,"s":"02","q":"001","l":"RUA SENADOR RUI PALMEIRA","v":360},{"d":1,"s":"02","q":"004","l":"RUA SENADOR RUI PALMEIRA","v":150},{"d":1,"s":"02","q":"007","l":"RUA SENADOR RUI PALMEIRA","v":360},{"d":1,"s":"01","q":"020","l":"RUA SEVERIANO MACHADO","v":15},{"d":1,"s":"01","q":"051","l":"RUA SEVERIANO MACHADO","v":15},{"d":1,"s":"02","q":"035","l":"RUA SEVERINA NASCIMENTO DE PAULA","v":40},{"d":1,"s":"02","q":"026","l":"RUA TARCISO PALMEIRA","v":40},{"d":1,"s":"02","q":"028","l":"RUA TARCISO PALMEIRA","v":40},{"d":1,"s":"02","q":"030","l":"RUA TARCISO PALMEIRA","v":40},{"d":1,"s":"02","q":"032","l":"RUA TARCISO PALMEIRA","v":40},{"d":1,"s":"02","q":"033","l":"RUA TARCISO PALMEIRA","v":40},{"d":1,"s":"02","q":"035","l":"RUA TARCISO PALMEIRA","v":40},{"d":1,"s":"02","q":"073","l":"RUA TERESA AUTO TEOFILO","v":55},{"d":1,"s":"02","q":"074","l":"RUA TERESA AUTO TEOFILO","v":55},{"d":1,"s":"01","q":"038","l":"RUA VAGNER LEITE","v":360},{"d":1,"s":"01","q":"039","l":"RUA VAGNER LEITE","v":360},{"d":1,"s":"01","q":"046","l":"RUA VAGNER LEITE","v":150},{"d":1,"s":"01","q":"047","l":"RUA VAGNER LEITE","v":150},{"d":1,"s":"01","q":"081","l":"RUA VALDEMAR M. DOS SANTOS NETO","v":15},{"d":1,"s":"01","q":"082","l":"RUA VALDEMAR M. DOS SANTOS NETO","v":15},{"d":1,"s":"01","q":"083","l":"RUA VALDEMAR M. DOS SANTOS NETO","v":15},{"d":1,"s":"01","q":"084","l":"RUA VALDEMAR M. DOS SANTOS NETO","v":15},{"d":1,"s":"01","q":"085","l":"RUA VALDEMAR M. DOS SANTOS NETO","v":15},{"d":1,"s":"01","q":"081","l":"RUA VALDEVINO A. SANTOS","v":15},{"d":1,"s":"01","q":"082","l":"RUA VALDEVINO A. SANTOS","v":15},{"d":1,"s":"02","q":"089","l":"RUA VANILDO DE OLIVEIRA NUNES","v":35},{"d":1,"s":"02","q":"090","l":"RUA VANILDO DE OLIVEIRA NUNES","v":35},{"d":1,"s":"02","q":"013","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"02","q":"014","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"02","q":"018","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"02","q":"020","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"02","q":"023","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"02","q":"026","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"02","q":"035","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"01","q":"034","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"01","q":"065","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"01","q":"066","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"01","q":"071","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"01","q":"090","l":"RUA VEREADOR SEBASTIAO E DA SILVA","v":50},{"d":1,"s":"02","q":"023","l":"RUA VICE PREF. ANTONIO A DOS SA","v":40},{"d":1,"s":"02","q":"024","l":"RUA VICE PREF. ANTONIO A DOS SA","v":40},{"d":1,"s":"02","q":"025","l":"RUA VICE PREF. ANTONIO A DOS SA","v":40},{"d":1,"s":"01","q":"084","l":"RUA WILSON CAETANO DOS SANTOS","v":15},{"d":1,"s":"02","q":"091","l":"RUA ZUMBI DOS PALMARES","v":35},{"d":1,"s":"02","q":"092","l":"RUA ZUMBI DOS PALMARES","v":35},{"d":1,"s":"01","q":"029","l":"TRV ARISIO MONTEIRO BORGES","v":35},{"d":1,"s":"01","q":"072","l":"TRV ARISIO MONTEIRO BORGES","v":35},{"d":1,"s":"01","q":"007","l":"TVA PESCADOR J MACHADO","v":40},{"d":1,"s":"02","q":"001","l":"LOTE COM FRENTE PARA O MAR","v":360},{"d":1,"s":"02","q":"007","l":"LOTE COM FRENTE PARA O MAR","v":360},{"d":1,"s":"02","q":"192","l":"LOTE COM FRENTE PARA O MAR","v":310},{"d":1,"s":"02","q":"040","l":"LOTE COM FRENTE PARA O MAR","v":310},{"d":1,"s":"02","q":"042","l":"LOTE COM FRENTE PARA O MAR","v":310},{"d":1,"s":"02","q":"044","l":"LOTE COM FRENTE PARA O MAR","v":310},{"d":1,"s":"02","q":"066","l":"LOTE COM FRENTE PARA O MAR – LATERAL RUA ETELVINA G FERREIRA","v":310},{"d":1,"s":"02","q":"066","l":"LOTE COM FRENTE PARA O MAR – LATERAL RUA BENEDITO BENTES","v":180},{"d":1,"s":"02","q":"067","l":"LOTE COM FRENTE PARA O MAR","v":180},{"d":1,"s":"02","q":"068","l":"LOTE COM FRENTE PARA O MAR","v":180},{"d":1,"s":"02","q":"069","l":"LOTE COM FRENTE PARA O MAR","v":180},{"d":1,"s":"02","q":"070","l":"LOTE COM FRENTE PARA O MAR","v":180},{"d":1,"s":"02","q":"071","l":"LOTE COM FRENTE PARA O MAR","v":180},{"d":1,"s":"02","q":"072","l":"LOTE COM FRENTE PARA O MAR – LATERAL RUA MARGARIDA O LIMA","v":180},{"d":1,"s":"02","q":"072","l":"LOTE COM FRENTE PARA O MAR – LATERAL RUA FRANCISCO DE SAMPAIO","v":110},{"d":1,"s":"02","q":"073","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"074","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"075","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"076","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"077","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"078","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"079","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"080","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"081","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"082","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"083","l":"LOTE COM FRENTE PARA O MAR","v":110},{"d":1,"s":"02","q":"084","l":"LOTE COM FRENTE PARA O MAR","v":110}];
+
+// ─── TABELA VU (Lei 530/2013) ──────────────────────────────────────────────
+const VU_TABLE = {
+  casa:    { alto:841.87, medio:589.30, popular:353.58, baixo:176.79 },
+  apto:    { alto:841.87, medio:589.30, popular:353.58, baixo:176.79 },
+  sala:    { alto:841.87, medio:589.30, popular:353.58, baixo:null   },
+  loja:    { alto:841.87, medio:589.30, popular:353.58, baixo:null   },
+  hotel:   { alto:841.87, medio:589.30, popular:353.58, baixo:null   },
+  galpao:  { alto:505.12, medio:303.07, popular:151.53, baixo:null   },
+  escola:  { alto:505.12, medio:303.07, popular:151.53, baixo:null   },
+  posto:   { alto:606.14, medio:424.30, popular:212.15, baixo:null   },
+  telheiro:{ alto:null,   medio:null,   popular:null,   baixo:101.02 },
+  mocambo: { alto:null,   medio:null,   popular:null,   baixo:35.35  },
+};
+
+const BRL=n=>'R$ '+n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const R=r=>r.toFixed(4).replace('.',',');
+const R2=r=>r.toFixed(2).replace('.',',');
+const dd=document.getElementById('dd');
+const dd2=document.getElementById('dd2');
+let calcVM=0;
+
+function logBadge(v){
+  if(v>=200)return'<span class="badge badge-red">Alto</span>';
+  if(v>=100)return'<span class="badge badge-amber">Médio</span>';
+  if(v>=50)return'<span class="badge badge-blue">Moderado</span>';
+  return'<span class="badge badge-green">Baixo</span>';
+}
+function getLogradouros(){const s=new Set();PGV.forEach(r=>s.add(r.l));return[...s].sort();}
+function filterLogr(q){
+  const u=q.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return getLogradouros().filter(l=>l.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(u)).slice(0,15);
+}
+function onSearch(v){
+  const res=filterLogr(v);
+  if(!v.trim()||!res.length){dd.classList.remove('open');if(!v.trim())document.getElementById('results-area').innerHTML='<div class="empty">Digite o nome de uma rua, avenida ou praça para consultar o valor do m².</div>';return;}
+  dd.innerHTML=res.map(l=>`<div class="dd-item" onmousedown="selectLogr('${l.replace(/'/g,"\\'")}')"> ${l}</div>`).join('');
+  dd.classList.add('open');
+}
+function selectLogr(name){
+  dd.classList.remove('open');
+  document.getElementById('search').value=name;
+  const rows=PGV.filter(r=>r.l===name);
+  if(!rows.length){document.getElementById('results-area').innerHTML='<div class="empty">Nenhum resultado encontrado.</div>';return;}
+  const vals=rows.map(r=>r.v);
+  const min=Math.min(...vals),max=Math.max(...vals),med=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const ipca=1.8139;
+  document.getElementById('results-area').innerHTML=`
+    <div class="stat-row">
+      <div class="stat"><div class="stat-label">Valor mínimo m²</div><div class="stat-value">${BRL(min)}</div></div>
+      <div class="stat"><div class="stat-label">Valor máximo m²</div><div class="stat-value">${BRL(max)}</div></div>
+      <div class="stat"><div class="stat-label">Valor médio m²</div><div class="stat-value">${BRL(med)}</div></div>
+    </div>
+    <div class="stat-row-2">
+      <div class="stat"><div class="stat-label">Valor atual (×IPCA 1,8139)</div><div class="stat-value">${BRL(med*ipca)}</div></div>
+      <div class="stat"><div class="stat-label">Quadras cadastradas</div><div class="stat-value">${rows.length}</div></div>
+    </div>
+    <p class="count-badge" style="margin-bottom:8px">Detalhamento por quadra:</p>
+    <div style="overflow-x:auto">
+    <table class="result-table">
+      <thead><tr><th>Dist.</th><th>Setor</th><th>Quadra</th><th>VM² Original</th><th>VM² Atual (IPCA)</th><th>Nível</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td>${r.d}</td><td>${r.s}</td><td>${r.q}</td><td>${BRL(r.v)}</td><td>${BRL(r.v*ipca)}</td><td>${logBadge(r.v)}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${t}')"]`).classList.add('active');
+  document.getElementById('panel-'+t).classList.add('active');
+}
+
+function onCalcSearch(v){
+  const res=filterLogr(v);
+  if(!v.trim()||!res.length){dd2.classList.remove('open');return;}
+  dd2.innerHTML=res.map(l=>`<div class="dd-item" onmousedown="selectCalcLogr('${l.replace(/'/g,"\\'")}')"> ${l}</div>`).join('');
+  dd2.classList.add('open');
+}
+function selectCalcLogr(name){
+  dd2.classList.remove('open');
+  document.getElementById('calc-search').value=name;
+  const rows=PGV.filter(r=>r.l===name);
+  const sel=document.getElementById('calc-quadra');
+  sel.innerHTML='<option value="">Selecione a quadra</option>'+rows.map(r=>`<option value="${r.v}">Quadra ${r.q} – ${BRL(r.v)}/m²</option>`).join('');
+  document.getElementById('calc-quadra-wrap').style.display='block';
+  calcVM=0;
+  document.getElementById('calc-result').innerHTML='<div class="empty">Selecione a quadra para calcular.</div>';
+}
+function updateCalcVM(){calcVM=parseFloat(document.getElementById('calc-quadra').value)||0;calcVenal();}
+
+function updateVU(){
+  const tipo=document.getElementById('tipo-ed').value;
+  const padrao=document.getElementById('padrao-ed').value;
+  const table=VU_TABLE[tipo]||{};
+  let vu=table[padrao];
+  // se padrão não disponível para o tipo, tentar fallback
+  if(!vu){
+    const sel=document.getElementById('padrao-ed');
+    const available=['alto','medio','popular','baixo'].filter(p=>table[p]);
+    if(available.length){
+      vu=table[available[0]];
+      sel.value=available[0];
+    } else {vu=0;}
+  }
+  document.getElementById('vu').value=vu?vu.toFixed(2):'0.00';
+  // atualizar opções de padrão disponíveis
+  const padSelect=document.getElementById('padrao-ed');
+  const table2=VU_TABLE[tipo]||{};
+  Array.from(padSelect.options).forEach(opt=>{
+    opt.disabled=!table2[opt.value];
+  });
+  calcVenal();
+}
+
+function toggleTipo(){
+  const tipo=document.getElementById('tipo').value;
+  const isEdif=tipo==='edificado';
+  const isCond=tipo==='condominio';
+  document.getElementById('ed-section').style.display=(isEdif||isCond)?'block':'none';
+  document.getElementById('cond-section').style.display=isCond?'block':'none';
+  // no modo condomínio, a área do terreno é calculada via FI — esconder campo de área direta
+  const terrenoSection=document.getElementById('terreno-section');
+  const areaRow=terrenoSection.querySelector('.form-row');
+  if(isCond){
+    areaRow.style.display='none';
+    document.getElementById('lbl-area-ed').textContent='AC da unidade autônoma (m²)';
+  } else {
+    areaRow.style.display='';
+    document.getElementById('lbl-area-ed').textContent='Área construída (m²)';
+  }
+  calcVenal();
+}
+
+function calcVenal(){
+  if(!calcVM)return;
+  const tipo=document.getElementById('tipo').value;
+  const ipca=parseFloat(document.getElementById('ipca').value)||1.8139;
+  const ft=parseFloat(document.getElementById('ft').value);
+  const fq=parseFloat(document.getElementById('fq').value);
+  const fp=parseFloat(document.getElementById('fp').value);
+  const vmAtual=calcVM*ipca;
+
+  // ─── MODO CONDOMÍNIO ───────────────────────────────────────────────────
+  if(tipo==='condominio'){
+    const atCond=parseFloat(document.getElementById('at-cond').value)||0;
+    const acTotalCond=parseFloat(document.getElementById('ac-total-cond').value)||1;
+    const acUnid=parseFloat(document.getElementById('ac-unid-cond').value)||0;
+    const fi=atCond/acTotalCond;
+    const atUnid=fi*acUnid;
+
+    // mostrar FI calculada
+    const fiBox=document.getElementById('fi-display-box');
+    fiBox.style.display='block';
+    fiBox.innerHTML=`FI = ${R2(atCond)} ÷ ${R2(acTotalCond)} = <strong>${R(fi)}</strong> &nbsp;|&nbsp; AT da unidade = ${R(fi)} × ${R2(acUnid)} = <strong>${R2(atUnid)} m²</strong>`;
+
+    const vmCorrigido=vmAtual*ft*fq*fp;
+    const vvt=vmCorrigido*atUnid;
+
+    const vu=parseFloat(document.getElementById('vu').value)||0;
+    const fe=parseFloat(document.getElementById('fe').value);
+    const fc=parseFloat(document.getElementById('fc').value);
+    const flp=parseFloat(document.getElementById('flp').value);
+    const vuCorrigido=vu*fe*flp*fc;
+    const vve=vuCorrigido*acUnid;
+    const vvi=vvt+vve;
+
+    let html=`<div class="result-box"><h3>VVT – Terreno (via fração ideal)</h3>
+      <div class="result-line"><span class="lbl">VM² original (PGV 2013)</span><span class="val">${BRL(calcVM)}/m²</span></div>
+      <div class="result-line"><span class="lbl">× Fator IPCA (${R2(ipca)})</span><span class="val">${BRL(vmAtual)}/m²</span></div>
+      <div class="result-line"><span class="lbl">× FT (${R2(ft)}) × FP (${R2(fp)}) × FQ (${R2(fq)})</span><span class="val">${BRL(vmCorrigido)}/m²</span></div>
+      <div class="result-line"><span class="lbl">FI = ${R(fi)} | AT(unidade) = ${R2(atUnid)} m²</span><span class="val">—</span></div>
+      <div class="result-line"><span class="lbl">× AT proporcional (${R2(atUnid)} m²)</span><span class="val"><strong>${BRL(vvt)}</strong></span></div>
+    </div>
+    <div class="result-box" style="margin-top:12px"><h3>VVE – Edificação (unidade autônoma)</h3>
+      <div class="result-line"><span class="lbl">VU – Valor unitário da construção</span><span class="val">${BRL(vu)}/m²</span></div>
+      <div class="result-line"><span class="lbl">× FE (${R2(fe)}) × FLP (${R2(flp)}) × FC (${R2(fc)})</span><span class="val">${BRL(vuCorrigido)}/m²</span></div>
+      <div class="result-line"><span class="lbl">× AC da unidade (${R2(acUnid)} m²)</span><span class="val"><strong>${BRL(vve)}</strong></span></div>
+    </div>
+    <div class="total-box"><span class="t-label">VVI – Valor venal total da unidade</span><span class="t-value">${BRL(vvi)}</span></div>`;
+    html+='<p class="note">Estimativa pela Lei 530/2013 · FI = AT condomínio ÷ AC total · VVT(unidade) = AT(proporcional) × VM² × fatores · VVE = AC(unidade) × VU × FE × FLP × FC</p>';
+    document.getElementById('calc-result').innerHTML=html;
+    return;
+  }
+
+  // ─── MODO TERRENO ──────────────────────────────────────────────────────
+  const area=parseFloat(document.getElementById('area').value)||0;
+  const vmCorrigido=vmAtual*ft*fq*fp;
+  const vvt=vmCorrigido*area;
+
+  let html=`<div class="result-box"><h3>VVT – Valor Venal do Terreno</h3>
+    <div class="result-line"><span class="lbl">VM² original (PGV 2013)</span><span class="val">${BRL(calcVM)}/m²</span></div>
+    <div class="result-line"><span class="lbl">× Fator IPCA (${R2(ipca)})</span><span class="val">${BRL(vmAtual)}/m²</span></div>
+    <div class="result-line"><span class="lbl">× FT (${R2(ft)}) × FP (${R2(fp)}) × FQ (${R2(fq)})</span><span class="val">${BRL(vmCorrigido)}/m²</span></div>
+    <div class="result-line"><span class="lbl">× Área terreno (${area} m²)</span><span class="val"><strong>${BRL(vvt)}</strong></span></div>
+  </div>`;
+
+  if(tipo==='edificado'){
+    const vu=parseFloat(document.getElementById('vu').value)||0;
+    const fe=parseFloat(document.getElementById('fe').value);
+    const fc=parseFloat(document.getElementById('fc').value);
+    const flp=parseFloat(document.getElementById('flp').value);
+    const aed=parseFloat(document.getElementById('area-ed').value)||0;
+    const vuCorrigido=vu*fe*flp*fc;
+    const vve=vuCorrigido*aed;
+    const vvi=vvt+vve;
+    html+=`<div class="result-box" style="margin-top:12px"><h3>VVE – Valor Venal da Edificação</h3>
+      <div class="result-line"><span class="lbl">VU – Valor unitário da construção</span><span class="val">${BRL(vu)}/m²</span></div>
+      <div class="result-line"><span class="lbl">× FE (${R2(fe)}) × FLP (${R2(flp)}) × FC (${R2(fc)})</span><span class="val">${BRL(vuCorrigido)}/m²</span></div>
+      <div class="result-line"><span class="lbl">× Área construída (${aed} m²)</span><span class="val"><strong>${BRL(vve)}</strong></span></div>
+    </div>
+    <div class="total-box"><span class="t-label">VVI – Valor venal total estimado</span><span class="t-value">${BRL(vvi)}</span></div>`;
+  } else {
+    html+=`<div class="total-box"><span class="t-label">VVT – Valor venal do terreno estimado</span><span class="t-value">${BRL(vvt)}</span></div>`;
+  }
+  html+='<p class="note">Estimativa com base na PGV e fatores corretivos da Lei 530/2013. VVT = AT × VM² × FT × FP × FQ · VVE = AC × VU × FE × FLP × FC</p>';
+  document.getElementById('calc-result').innerHTML=html;
+}
+
+// inicializar VU ao carregar
+window.addEventListener('DOMContentLoaded',()=>updateVU());
+</script>
+</body>
+</html>
